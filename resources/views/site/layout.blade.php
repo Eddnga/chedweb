@@ -1,8 +1,10 @@
 @php
-    $title = trim($__env->yieldContent('title')) ?: $c->seo_title;
-    $description = \Illuminate\Support\Str::limit(trim(strip_tags($__env->yieldContent('description') ?: $c->seo_description)), 200);
+    // Text set with @section('title', ...) arrives already escaped: decode it so it is escaped exactly once below
+    $plain = fn ($v) => html_entity_decode(trim(strip_tags((string) $v)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $title = $plain($__env->yieldContent('title')) ?: $c->seo_title;
+    $description = \Illuminate\Support\Str::limit($plain($__env->yieldContent('description')) ?: $c->seo_description, 200);
     // Link previews always get a 1200×630 picture (a cut-to-size copy of the page's photo, or the share card)
-    $image = trim($__env->yieldContent('image')) ?: \App\Support\Media::share($c->get('share_image'));
+    $image = $plain($__env->yieldContent('image')) ?: \App\Support\Media::share($c->get('share_image'));
     $customIcon = ! empty(\App\Support\Content::all()['site_icon']);
     $nav = [['Services', route('home') . '#services', false], ['Products', route('home') . '#products', false],
         ['Work', route('work.index'), request()->routeIs('work.*')], ['Blog', route('blog.index'), request()->routeIs('blog.*')],
@@ -58,12 +60,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ @filemtime(public_path('css/site.css')) }}">
-<script type="application/ld+json">{!! json_encode(array_filter([
-    '@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $c->site_name, 'url' => url('/'),
-    'logo' => $c->image('logo_light'), 'email' => $c->contact_email ?: null,
-    'telephone' => $c->whatsapp ? '+' . preg_replace('/\D+/', '', $c->whatsapp) : null,
-    'sameAs' => array_values($c->socials()) ?: null,
-]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! \App\Support\Schema::organization() !!}</script>
 @stack('head')
 {{-- Google Analytics: only when connected in the admin, and never for the team while signed in --}}
 @if (($ga = \App\Http\Controllers\Admin\AnalyticsController::gaId()) && ! auth()->check())

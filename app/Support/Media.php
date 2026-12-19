@@ -57,7 +57,8 @@ class Media
      */
     public static function share(?string $path): string
     {
-        if (! $path || preg_match('#^https?://#', $path)) {
+        // Links elsewhere, and the share card that is already 1200×630, are used as they are
+        if (! $path || preg_match('#^https?://#', $path) || $path === 'images/share-card.jpg') {
             return self::url($path);
         }
         $source = public_path($path);

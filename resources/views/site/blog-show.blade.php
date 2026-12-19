@@ -4,13 +4,7 @@
 @section('og_type', 'article')
 @if ($post->image)@section('image', \App\Support\Media::share($post->image))@endif
 @push('head')
-<script type="application/ld+json">{!! json_encode(array_filter([
-    '@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post->title,
-    'description' => $post->seo_description ?: $post->excerpt, 'image' => $post->image ? \App\Support\Media::url($post->image) : null,
-    'datePublished' => $post->published_at?->toAtomString(), 'dateModified' => $post->updated_at?->toAtomString(),
-    'author' => ['@type' => 'Organization', 'name' => $c->site_name], 'publisher' => ['@type' => 'Organization', 'name' => $c->site_name, 'logo' => ['@type' => 'ImageObject', 'url' => $c->image('logo_light')]],
-    'mainEntityOfPage' => $post->url(),
-]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! \App\Support\Schema::article($post) !!}</script>
 @endpush
 
 @section('page_type', 'blog_post')

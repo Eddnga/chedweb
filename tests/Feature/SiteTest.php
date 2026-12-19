@@ -158,9 +158,12 @@ it('gives every page search titles, descriptions, icons and a 1200×630 share pi
         ->assertSee('name="twitter:card" content="summary_large_image"', false)
         ->assertSee('images/icons/apple-touch-icon.png', false)
         ->assertSee('site.webmanifest', false)
-        ->assertSee('rel="preload" as="image"', false);
+        ->assertSee('rel="preload" as="image"', false)
+        ->assertSee('"@context":"https://schema.org","@type":"ProfessionalService"', false)
+        ->assertDontSee('&amp;amp;', false);
     $this->get('/products/ched-ops')->assertSee('<title>CHED Ops: Business Management Software for Africa</title>', false);
-    $this->get('/blog/what-is-aeo-and-why-your-business-needs-it-now')->assertSee('Answer Engine Optimisation is and four simple steps', false);
+    $this->get('/blog/what-is-aeo-and-why-your-business-needs-it-now')->assertSee('Answer Engine Optimisation is and four simple steps', false)
+        ->assertSee('"@type":"BlogPosting"', false)->assertDontSee('__contextArgs', false);
     $this->get('/work')->assertSee('<title>Our Work: Websites, Brands &amp; Systems in Africa | CHEDCODES</title>', false);
     $this->get('/blog')->assertSee('Blog: Websites, SEO, AEO &amp; Growing Online', false);
 
@@ -176,8 +179,8 @@ it('keeps SEO text already written in the admin', function () {
 });
 
 it('writes an llms.txt summary for AI assistants', function () {
-    $this->get('/llms.txt')->assertOk()->assertSee('# CHEDCODES')->assertSee('## Services')->assertSee('SEO & AEO')
-        ->assertSee('## Products')->assertSee('CHED Ops')->assertSee('## Guides');
+    $this->get('/llms.txt')->assertOk()->assertSee('# CHEDCODES', false)->assertSee('## Services', false)->assertSee('- SEO & AEO (Get found)', false)
+        ->assertSee('## Products', false)->assertSee('[CHED Ops](', false)->assertSee('## Guides', false);
 });
 
 it('counts visits privately, without bots or the team', function () {
