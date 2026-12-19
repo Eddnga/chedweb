@@ -7,6 +7,11 @@
 @section('item_name', $project->client)
 @section('item_category', (string) ($project->category ?: 'Work'))
 
+@push('head')
+<script type="application/ld+json">{!! \App\Support\Schema::breadcrumbs([['Home', route('home')], ['Work', route('work.index')], [$project->client, $project->url()]]) !!}</script>
+<script type="application/ld+json">{!! \App\Support\Schema::project($project) !!}</script>
+@endpush
+
 @section('content')
 <div class="wrap">
     <div class="page-head">

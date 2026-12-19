@@ -142,7 +142,14 @@
                 <a href="{{ $url }}" rel="noopener" target="_blank">{{ $name }}</a>
             @endforeach
         </nav>
-        <span class="copy">© {{ date('Y') }} {{ $c->site_name }} · {{ $c->footer_location }}</span>
+        <span class="copy">© {{ date('Y') }} {{ $c->site_name }} · {{ $c->place() }}</span>
+    </div>
+    <div class="wrap footer-nap">
+        <span>@if ($c->map_link)<a href="{{ $c->map_link }}" target="_blank" rel="noopener">{{ $c->place(true) }}</a>@else{{ $c->place(true) }}@endif</span>
+        @if ($tel = $c->telUrl())<a href="{{ $tel }}">{{ $c->phone }}</a>@endif
+        @if ($c->contact_email)<a href="mailto:{{ $c->contact_email }}">{{ $c->contact_email }}</a>@endif
+        @if ($hours = $c->hours())<span>{{ implode(' · ', $hours) }}</span>@endif
+        @if ($c->google_review_url)<a class="review-btn" href="{{ $c->google_review_url }}" target="_blank" rel="noopener">★ Review us on Google</a>@elseif ($c->google_profile_url)<a class="review-btn" href="{{ $c->google_profile_url }}" target="_blank" rel="noopener">★ See us on Google</a>@endif
     </div>
 </footer>
 

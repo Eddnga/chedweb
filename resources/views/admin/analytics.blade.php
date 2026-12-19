@@ -30,7 +30,7 @@
         <div class="card-head"><h2>Give these to Google & Bing</h2></div>
         <p class="muted" style="margin-top:0;font-size:13.5px">After verifying, submit the sitemap in Search Console → Sitemaps.</p>
         <div class="fields">
-            @foreach (['Sitemap' => route('sitemap'), 'Robots file' => url('robots.txt'), 'AI summary (llms.txt)' => route('llms'), 'Blog feed (RSS)' => route('blog.feed')] as $label => $u)
+            @foreach (['Sitemap' => route('sitemap'), 'Robots file' => url('robots.txt'), 'AI summary (llms.txt)' => route('llms'), 'Blog feed (RSS)' => route('blog.feed'), 'IndexNow key file (Bing)' => route('indexnow.key')] as $label => $u)
                 <div class="field">
                     <span class="label">{{ $label }}</span>
                     <div style="display:flex;gap:6px"><input class="input" readonly value="{{ $u }}" onclick="this.select()"><button type="button" class="btn btn-ghost btn-xs" onclick="navigator.clipboard.writeText(@js($u)); this.textContent='Copied'">Copy</button></div>
@@ -47,7 +47,8 @@
             <a href="https://search.google.com/test/rich-results?url={{ rawurlencode(url('/')) }}" target="_blank" rel="noopener">Rich results test (schema) ↗</a>
             <a href="https://developers.facebook.com/tools/debug/?q={{ rawurlencode(url('/')) }}" target="_blank" rel="noopener">Link preview check (Facebook / WhatsApp) ↗</a>
         </div>
-        <p class="muted" style="font-size:12.5px;margin:16px 0 0">Page titles and descriptions for Google are content, so they are in Page text & photos and on each product, project and article.</p>
+        <p class="muted" style="font-size:12.5px;margin:16px 0 0">On the live site, every new or changed product, project and article is sent to Bing straight away through IndexNow (Bing also feeds ChatGPT and Copilot search). Nothing to set up.</p>
+        <p class="muted" style="font-size:12.5px;margin:10px 0 0">Page titles and descriptions for Google are content, so they are in Site settings, Page text & photos and on each product, project and article.</p>
     </div>
 </div>
 @endsection

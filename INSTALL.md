@@ -11,12 +11,16 @@ The CHEDCODES website (same design as before, light and dark) plus an admin at `
 - **Requests**: everyone who sends a form (Book a free call, product orders), with status, notes, WhatsApp reply and CSV download
 - **Subscribers**: newsletter sign-ups, with CSV download and unsubscribe links
 - **Visitor insights**: page views, visitors, countries and cities, devices, where people came from, busiest hours (private, no cookies)
+- **Site settings**: business details (address, opening hours, map link), contacts and WhatsApp, social links,
+  Google review links, and search & sharing (home title, keywords, share picture, icon, logos)
 - **Analytics & search**: Google Analytics 4 (with lead, sign-up, WhatsApp and reading events), Search Console and Bing codes
 - **People & password**: who can sign in
 
 Every page has search titles and descriptions (with a live length counter and Google preview in the admin), a
 1200×630 picture for link previews on WhatsApp, Facebook, LinkedIn and X, the CHEDCODES icon in every size,
-a sitemap, robots.txt and an llms.txt summary for AI assistants.
+a sitemap (with photos), robots.txt and an llms.txt summary for AI assistants. The home page has a FAQ section,
+and Google gets structured data for the business (address, hours, contacts), each service, article and project,
+the FAQs and the breadcrumbs. On the live site, new and changed pages are sent to Bing through IndexNow.
 
 Visitors get light or dark automatically from their phone or computer, and can switch with the sun/moon button (it is remembered).
 
@@ -94,11 +98,13 @@ Never delete `database/`, `public/uploads/`, `storage/` or `.env` on the server:
 
 ## After going live: Google
 
-1. Admin → **Analytics & search**: paste the Google Analytics Measurement ID (G-…) and the Search Console HTML tag, save.
-2. In Search Console click **Verify**, then **Sitemaps** → add `sitemap.xml`.
-3. In Bing Webmaster Tools choose **Import from Google Search Console**.
-4. Check a link preview at https://developers.facebook.com/tools/debug/ (WhatsApp uses the same tags).
-5. In Google Analytics → Admin → Key events, mark `generate_lead` and `sign_up`.
+1. Admin → **Site settings**: fill in the address, phone, opening hours, map link and Google review link
+   exactly as they are on your Google Business Profile.
+2. Admin → **Analytics & search**: paste the Google Analytics Measurement ID (G-…) and the Search Console HTML tag, save.
+3. In Search Console click **Verify**, then **Sitemaps** → add `sitemap.xml`.
+4. In Bing Webmaster Tools choose **Import from Google Search Console**.
+5. Check a link preview at https://developers.facebook.com/tools/debug/ (WhatsApp uses the same tags).
+6. In Google Analytics → Admin → Key events, mark `generate_lead` and `sign_up`.
 
 ## Backups
 

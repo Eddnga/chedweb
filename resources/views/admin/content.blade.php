@@ -1,17 +1,17 @@
 @extends('admin.layout')
-@section('title', 'Page text & photos')
-@section('crumb', 'Website / Page text & photos')
+@section('title', $title)
+@section('crumb', $crumb)
 @section('content')
 <div class="page-head">
-    <div><h1>Page text & photos</h1><p>The words, pictures and contact details on the website. Empty boxes use the original text, shown faintly.</p></div>
+    <div><h1>{{ $title }}</h1><p>{{ $intro }}</p></div>
     <div class="right"><a href="{{ route('home') }}" target="_blank" class="btn btn-ghost btn-sm2">{!! \App\Support\Icons::admin('eye', 16) !!} See the website</a></div>
 </div>
 <nav class="tabs">
     @foreach ($sections as $s)
-        <a href="{{ route('admin.content', ['section' => $s]) }}" class="{{ $s === $section ? 'on' : '' }}">{{ $s }}</a>
+        <a href="{{ route($route, ['section' => $s]) }}" class="{{ $s === $section ? 'on' : '' }}">{{ $s }}</a>
     @endforeach
 </nav>
-<form method="post" action="{{ route('admin.content.update') }}" enctype="multipart/form-data" class="card-a" style="max-width:980px">
+<form method="post" action="{{ route($route . '.update') }}" enctype="multipart/form-data" class="card-a" style="max-width:980px">
     @csrf
     <input type="hidden" name="section" value="{{ $section }}">
     <div class="fields two">

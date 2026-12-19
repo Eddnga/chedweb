@@ -14,6 +14,7 @@
         ['Blog', 'admin.posts.index', 'admin.posts.*', 'file', null],
         ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'quote', null],
         'Settings',
+        ['Site settings', 'admin.settings', 'admin.settings*', 'settings', null],
         ['Analytics & search', 'admin.analytics', 'admin.analytics*', 'globe', null],
         ['People & password', 'admin.users.index', 'admin.users.*', 'key', null],
     ];

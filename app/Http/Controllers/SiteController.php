@@ -86,10 +86,13 @@ class SiteController extends Controller
 
     public function sitemap(): Response
     {
-        $urls = collect([[route('home'), now()], [route('work.index'), null], [route('blog.index'), Post::live()->max('updated_at')]])
-            ->merge(Product::shown()->get()->map(fn ($p) => [$p->url(), $p->updated_at]))
-            ->merge(Project::shown()->get()->map(fn ($p) => [$p->url(), $p->updated_at]))
-            ->merge(Post::live()->get()->map(fn ($p) => [$p->url(), $p->updated_at]));
+        // [address, last changed, [photo addresses]]
+        $img = fn ($path) => $path ? [\App\Support\Media::url($path)] : [];
+        $urls = collect([[route('home'), now(), [Content::image('hero_image')]], [route('work.index'), Project::shown()->max('updated_at'), []],
+            [route('blog.index'), Post::live()->max('updated_at'), []]])
+            ->merge(Product::shown()->get()->map(fn ($p) => [$p->url(), $p->updated_at, $img($p->image)]))
+            ->merge(Project::shown()->get()->map(fn ($p) => [$p->url(), $p->updated_at, $img($p->image)]))
+            ->merge(Post::live()->get()->map(fn ($p) => [$p->url(), $p->updated_at, $img($p->image)]));
 
         return response()->view('site.sitemap', compact('urls'))->header('Content-Type', 'application/xml; charset=UTF-8');
     }
@@ -110,7 +113,7 @@ class SiteController extends Controller
         $lines = ['# ' . $c::get('site_name'), '', '> ' . $c::get('seo_description'), ''];
         $lines[] = $c::get('hero_text');
         $lines[] = '';
-        $lines[] = 'Based in ' . $c::get('footer_location') . ', working with businesses across Africa.';
+        $lines[] = 'Based in ' . $c::place(true) . ', working with businesses across Africa.';
         if ($email = $c::get('contact_email')) {
             $lines[] = 'Contact: ' . $email . ($c::get('whatsapp') ? ' · WhatsApp +' . preg_replace('/\D+/', '', $c::get('whatsapp')) : '');
         }
@@ -149,6 +152,19 @@ class SiteController extends Controller
             foreach ($posts as $p) {
                 $lines[] = "- [{$p->title}]({$p->url()}): " . ($p->seo_description ?: $p->excerpt);
             }
+        }
+
+        if ($faqs = array_filter($c::pairs('faqs'), fn ($qa) => $qa[0] !== '' && $qa[1] !== '')) {
+            $lines[] = '';
+            $lines[] = '## Questions';
+            foreach ($faqs as [$q, $a]) {
+                $lines[] = "- **{$q}** {$a}";
+            }
+        }
+
+        if ($hours = $c::hours()) {
+            $lines[] = '';
+            $lines[] = 'Opening hours: ' . implode('; ', $hours) . '.';
         }
 
         if ($keywords = $c::lines('seo_keywords')) {

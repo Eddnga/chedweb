@@ -4,6 +4,10 @@
 
 @section('page_type', 'work')
 
+@push('head')
+<script type="application/ld+json">{!! \App\Support\Schema::breadcrumbs([['Home', route('home')], ['Work', route('work.index')]]) !!}</script>
+@endpush
+
 @section('content')
 <div class="wrap">
     <div class="page-head">

@@ -16,6 +16,7 @@ Route::get('/blog/{post:slug}', [SiteController::class, 'post'])->name('blog.sho
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SiteController::class, 'robots']);
 Route::get('/llms.txt', [SiteController::class, 'llms'])->name('llms');
+Route::get('/indexnow-key.txt', fn () => response(\App\Support\IndexNow::key())->header('Content-Type', 'text/plain'))->name('indexnow.key');
 
 Route::middleware('throttle:forms')->group(function () {
     Route::post('/request', [FormController::class, 'enquiry'])->name('enquiry');
@@ -44,6 +45,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/content', [Admin\ContentController::class, 'edit'])->name('content');
         Route::post('/content', [Admin\ContentController::class, 'update'])->name('content.update');
+        Route::get('/settings', [Admin\SettingsController::class, 'edit'])->name('settings');
+        Route::post('/settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
 
         Route::get('/services', [Admin\ServiceController::class, 'index'])->name('services');
         Route::post('/services/groups', [Admin\ServiceController::class, 'storeGroup'])->name('services.groups.store');

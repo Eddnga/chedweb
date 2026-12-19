@@ -179,6 +179,22 @@ abstract class CrudController extends Controller
 
         $this->beforeSave($item, $data, $request);
         $item->fill($data)->save();
+
+        // Tell Bing straight away when something public was added or changed
+        if (($url = $this->viewUrl($item)) && $this->isPublic($item)) {
+            \App\Support\IndexNow::pingSoon(array_filter([$url, route('sitemap'), route('llms')]));
+        }
+    }
+
+    /** Is this item on the website (not a draft or hidden)? */
+    protected function isPublic(Model $item): bool
+    {
+        return match (true) {
+            $item instanceof \App\Models\Post => $item->isLive(),
+            isset($item->is_published) => (bool) $item->is_published,
+            isset($item->is_active) => (bool) $item->is_active,
+            default => true,
+        };
     }
 
     /** Last changes before saving (e.g. who wrote a post) */

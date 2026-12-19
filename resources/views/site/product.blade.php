@@ -7,6 +7,11 @@
 @section('item_name', $product->name)
 @section('item_category', 'Products')
 
+@push('head')
+<script type="application/ld+json">{!! \App\Support\Schema::breadcrumbs([['Home', route('home')], ['Products', route('home') . '#products'], [$product->name, $product->url()]]) !!}</script>
+<script type="application/ld+json">{!! \App\Support\Schema::service($product) !!}</script>
+@endpush
+
 @section('content')
 <div class="wrap">
     <div class="page-head">

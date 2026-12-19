@@ -5,6 +5,7 @@
 @section('page_type', 'home')
 
 @push('head')
+@if ($c->pairs('faqs'))<script type="application/ld+json">{!! \App\Support\Schema::faq($c->pairs('faqs')) !!}</script>@endif
 <link rel="preload" as="image" href="{{ $c->image('hero_image') }}" fetchpriority="high">
 @endpush
 
@@ -134,6 +135,22 @@
         <div class="cards cards-3">
             @foreach ($posts as $post)
                 @include('site.partials.post-card', ['post' => $post])
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+@if ($faqs = $c->pairs('faqs'))
+<section id="faq" class="section ruled">
+    <div class="wrap faq-wrap">
+        <div class="section-head" style="margin-bottom:0"><div><span class="eyebrow">// faq</span><h2>{{ $c->faq_title }}</h2></div></div>
+        <div class="faq">
+            @foreach ($faqs as $i => [$q, $a])
+                <details @if ($i === 0) open @endif>
+                    <summary>{{ $q }}</summary>
+                    <p>{{ $a }}</p>
+                </details>
             @endforeach
         </div>
     </div>

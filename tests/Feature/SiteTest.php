@@ -226,6 +226,58 @@ it('connects Google Analytics, Search Console and Bing from the admin', function
     $this->get('/products/nfc-business-cards')->assertSee('data-item-name="NFC business cards"', false);
 });
 
+it('keeps business details in Site settings and shows them where Google looks', function () {
+    $this->actingAs(User::factory()->create());
+    $this->get('/admin/settings')->assertOk()->assertSee('Business details')->assertSee('Google &amp; reviews', false);
+
+    $this->post('/admin/settings', ['section' => 'Business details', 'site_name' => 'CHEDCODES', 'street_address' => 'Westlands Business Park, Waiyaki Way',
+        'city' => 'Nairobi', 'country' => 'Kenya', 'country_code' => 'ke', 'opening_hours' => "Mo-Fr 08:00-17:00\nSa 09:00-13:00",
+        'map_link' => 'https://maps.app.goo.gl/abc'])->assertRedirect();
+    $this->post('/admin/settings', ['section' => 'Contact & WhatsApp', 'contact_email' => 'hello@chedcodes.com', 'phone' => '+254 712 345 678', 'whatsapp' => '+254 712-345-678'])->assertRedirect();
+    $this->post('/admin/settings', ['section' => 'Google & reviews', 'google_review_url' => 'https://g.page/r/abc/review'])->assertRedirect();
+    $this->post('/admin/settings', ['section' => 'Social media', 'social_youtube' => 'http://youtube.com/@x'])->assertSessionHasErrors('social_youtube');
+    expect(\App\Support\Content::get('whatsapp'))->toBe('254712345678')->and(\App\Support\Content::get('country_code'))->toBe('KE');
+    auth()->logout();
+
+    $this->get('/')->assertOk()
+        ->assertSee('Westlands Business Park, Waiyaki Way, Nairobi, Kenya')
+        ->assertSee('Mon–Fri 8:00–17:00 · Sat 9:00–13:00')
+        ->assertSee('Review us on Google')
+        ->assertSee('href="tel:+254712345678"', false)
+        ->assertSee('"openingHours":["Mo-Fr 08:00-17:00","Sa 09:00-13:00"]', false)
+        ->assertSee('"streetAddress":"Westlands Business Park, Waiyaki Way"', false)
+        ->assertSee('"addressCountry":"KE"', false);
+});
+
+it('answers common questions for Google and AI assistants', function () {
+    $this->get('/')->assertOk()->assertSee('Questions people ask us.')->assertSee('"@type":"FAQPage"', false)->assertSee('What is AEO and does my business need it?');
+    $this->get('/llms.txt')->assertSee('## Questions', false)->assertSee('**How do I get started?**', false);
+});
+
+it('adds breadcrumbs and page details for Google on inner pages', function () {
+    $this->get('/products/nfc-business-cards')->assertSee('"@type":"BreadcrumbList"', false)->assertSee('"@type":"Service"', false);
+    $this->get('/blog/what-is-aeo-and-why-your-business-needs-it-now')->assertSee('"@type":"BreadcrumbList"', false);
+    $this->get('/work')->assertSee('"@type":"BreadcrumbList"', false);
+    $this->get('/sitemap.xml')->assertSee('<image:loc>', false);
+});
+
+it('tells Bing about new pages only on the live site', function () {
+    \Illuminate\Support\Facades\Http::fake(['api.indexnow.org/*' => \Illuminate\Support\Facades\Http::response('', 200)]);
+    $this->actingAs(User::factory()->create());
+
+    $this->post('/admin/posts', ['title' => 'Local test', 'published_at' => now()->format('Y-m-d\TH:i')]);
+    \Illuminate\Support\Facades\Http::assertNothingSent();
+
+    app()->detectEnvironment(fn () => 'production');
+    config(['app.url' => 'https://chedcodes.com']);
+    \Illuminate\Support\Facades\URL::forceRootUrl('https://chedcodes.com');
+    $this->post('/admin/posts', ['title' => 'Live post', 'published_at' => now()->format('Y-m-d\TH:i')]);
+    \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->url() === 'https://api.indexnow.org/indexnow'
+        && $r['host'] === 'chedcodes.com' && in_array('https://chedcodes.com/blog/live-post', $r['urlList'], true));
+
+    $this->get('/indexnow-key.txt')->assertOk()->assertSee(\App\Support\IndexNow::key());
+});
+
 it('serves a sitemap and robots.txt', function () {
     $this->get('/sitemap.xml')->assertOk()->assertSee('/blog/', false);
     $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /admin');

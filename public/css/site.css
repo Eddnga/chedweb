@@ -254,3 +254,23 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; color: var(--head); margi
 .pager { display: flex; gap: 10px; justify-content: center; margin-top: 40px; }
 .pager a, .pager span { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line-2); text-decoration: none; color: var(--head); font-size: 14px; }
 .pager span { opacity: .45; }
+
+/* FAQ */
+.faq-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 40px; align-items: start; }
+@media (max-width: 900px) { .faq-wrap { grid-template-columns: 1fr; } }
+.faq { display: flex; flex-direction: column; gap: 10px; }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0 20px; }
+.faq details[open] { border-color: var(--line-2); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 600; font-size: 16.5px; color: var(--head); display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 1; color: var(--accent); transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 18px; font-size: 15.5px; line-height: 1.65; }
+
+/* Footer contact line */
+.footer-nap { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; padding-top: 18px; font-size: 13.5px; color: var(--muted); }
+.footer-nap a { color: var(--muted); text-decoration: none; }
+.footer-nap a:hover { color: var(--head); }
+.footer-nap .review-btn { margin-left: auto; color: var(--head); border: 1px solid var(--line-2); padding: 7px 12px; border-radius: 9px; font-weight: 600; }
+.footer-nap .review-btn:hover { border-color: var(--accent); }
+.contact-lines .muted-line { color: var(--muted); }

@@ -5,6 +5,7 @@
 @if ($post->image)@section('image', \App\Support\Media::share($post->image))@endif
 @push('head')
 <script type="application/ld+json">{!! \App\Support\Schema::article($post) !!}</script>
+<script type="application/ld+json">{!! \App\Support\Schema::breadcrumbs([['Home', route('home')], ['Blog', route('blog.index')], [$post->title, $post->url()]]) !!}</script>
 @endpush
 
 @section('page_type', 'blog_post')
