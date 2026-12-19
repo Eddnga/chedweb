@@ -27,7 +27,7 @@ class SecurityHeaders
         $h->remove('X-Powered-By');
 
         if (app()->isProduction() && $request->isSecure()) {
-            $h->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            $h->set('Strict-Transport-Security', 'max-age=31536000');
         }
 
         if ($request->is('admin', 'admin/*', 'setup/*')) {
