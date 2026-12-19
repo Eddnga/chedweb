@@ -96,8 +96,8 @@ it('lets the admin edit page text, products, articles and requests', function ()
     $e = Enquiry::create(['name' => 'Kim', 'phone' => '0712345678']);
     $this->put("/admin/enquiries/{$e->id}", ['status' => 'won', 'notes' => 'Paid'])->assertRedirect();
     expect($e->fresh()->status)->toBe('won');
-    $this->get('/admin/enquiries/export')->assertOk()->assertDownload();
-    $this->get('/admin/subscribers/export')->assertOk();
+    $this->get('/admin/enquiries/export')->assertOk()->assertDownload()->assertSee('Kim');
+    $this->get('/admin/subscribers/export')->assertOk()->assertDownload();
 });
 
 it('strips raw HTML from articles', function () {

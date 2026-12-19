@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Subscriber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** People who signed up for the newsletter */
 class SubscriberController extends Controller
@@ -42,20 +41,14 @@ class SubscriberController extends Controller
         return back()->with('ok', 'Removed.');
     }
 
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request): \Illuminate\Http\Response
     {
         $show = $request->query('show') === 'unsubscribed' ? 'unsubscribed' : 'active';
-        $rows = $this->filtered($show, trim((string) $request->query('q')))->latest()->cursor();
+        $rows = $this->filtered($show, trim((string) $request->query('q')))->latest()->cursor()
+            ->map(fn ($s) => [$s->email, $s->name, $s->created_at->format('Y-m-d'), $s->source, $s->unsubscribed_at?->format('Y-m-d')]);
 
-        return response()->streamDownload(function () use ($rows) {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['Email', 'Name', 'Signed up', 'Page', 'Unsubscribed'], ',', '"', '');
-            foreach ($rows as $s) {
-                fputcsv($out, array_map([EnquiryController::class, 'safeCell'], [$s->email, $s->name, $s->created_at->format('Y-m-d'), $s->source,
-                    $s->unsubscribed_at?->format('Y-m-d')]), ',', '"', '');
-            }
-            fclose($out);
-        }, 'chedcodes-subscribers-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
+        return EnquiryController::csv('chedcodes-subscribers-' . now()->format('Y-m-d') . '.csv',
+            ['Email', 'Name', 'Signed up', 'Page', 'Unsubscribed'], $rows);
     }
 
     protected function filtered(string $show, string $q)
