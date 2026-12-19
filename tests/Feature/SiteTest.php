@@ -263,6 +263,7 @@ it('adds breadcrumbs and page details for Google on inner pages', function () {
 
 it('tells Bing about new pages only on the live site', function () {
     \Illuminate\Support\Facades\Http::fake(['api.indexnow.org/*' => \Illuminate\Support\Facades\Http::response('', 200)]);
+    $this->withoutDefer();
     $this->actingAs(User::factory()->create());
 
     $this->post('/admin/posts', ['title' => 'Local test', 'published_at' => now()->format('Y-m-d\TH:i')]);
@@ -271,7 +272,8 @@ it('tells Bing about new pages only on the live site', function () {
     app()->detectEnvironment(fn () => 'production');
     config(['app.url' => 'https://chedcodes.com']);
     \Illuminate\Support\Facades\URL::forceRootUrl('https://chedcodes.com');
-    $this->post('/admin/posts', ['title' => 'Live post', 'published_at' => now()->format('Y-m-d\TH:i')]);
+    $this->post('/admin/posts', ['title' => 'Live post', 'published_at' => now()->subMinute()->format('Y-m-d\TH:i')])
+        ->assertSessionHasNoErrors();
     \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->url() === 'https://api.indexnow.org/indexnow'
         && $r['host'] === 'chedcodes.com' && in_array('https://chedcodes.com/blog/live-post', $r['urlList'], true));
 
