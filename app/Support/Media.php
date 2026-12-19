@@ -19,7 +19,9 @@ class Media
         $folder = Str::slug($folder) ?: 'misc';
         $dir = public_path("uploads/{$folder}");
         File::ensureDirectoryExists($dir);
-        $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+        // The name comes from what the file really is, never from what the sender called it
+        $ext = strtolower((string) $file->guessExtension());
+        $ext = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) ? $ext : 'jpg';
         $name = now()->format('Ymd') . '-' . Str::random(10) . '.' . $ext;
         $file->move($dir, $name);
 

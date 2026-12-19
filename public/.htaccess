@@ -1,9 +1,21 @@
+Options -Indexes
+ServerSignature Off
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
     </IfModule>
 
     RewriteEngine On
+
+    # Always use HTTPS (skips your own PC)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Never serve hidden files (.env, .git, .user.ini ...), except Let's Encrypt checks
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -23,3 +35,11 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Old copies, backups and databases are never downloadable
+<FilesMatch "\.(env|sqlite|sqlite3|db|sql|log|bak|zip|tar|gz|ini|lock|md|json)$">
+    Require all denied
+</FilesMatch>
+<Files "site.webmanifest">
+    Require all granted
+</Files>

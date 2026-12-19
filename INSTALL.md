@@ -34,7 +34,7 @@ Needs PHP 8.4 and Composer (the same as CHED Ops). In the project folder:
 composer install
 php artisan test
 composer install --no-dev --optimize-autoloader
-tar -a -c -f ..\chedcodes-site.zip --exclude=.git --exclude=.env --exclude=tests --exclude=database/*.sqlite --exclude=storage/logs/*.log *
+tar -a -c -f ..\chedcodes-site.zip --exclude=.git --exclude=.env --exclude=tests --exclude=database/*.sqlite --exclude=storage/logs/*.log --exclude=storage/framework/sessions/* --exclude=storage/framework/cache/data/* --exclude=storage/framework/views/*.php --exclude=public/uploads/*/* *
 composer install
 ```
 
@@ -70,13 +70,13 @@ The first is `APP_KEY` (set once, never change it). The second is `SETUP_TOKEN`.
 4. Carry on from step 4 above (`.env` goes in `chedcodes-site`, not in `public_html`).
 
 `index.php` finds the `chedcodes-site` folder by itself, and photos you upload go into `public_html/uploads`.
-On updates, copy `chedcodes-site/public/css` and `chedcodes-site/public/vendor` into `public_html` again.
+On updates, copy `chedcodes-site/public/css`, `js`, `vendor` and `.htaccess` into `public_html` again.
 
 ## 3. Emails for new requests
 
 Every request is saved in the admin whether or not email works. To also get an email:
 
-- Put the address in **Page text & photos → Contact → "Send new requests to this email"**.
+- Put the address in **Site settings → Contact & WhatsApp → "Send new requests to this email"**.
 - Chajio blocks the mail ports, so use the **mail bridge** (the same one as CHED Ops):
   1. Open `bridge/mail-bridge.php`, set `KEY` to a new long random code, upload it to the hosting where your
      mailbox lives (the server behind mail.chedcodes.com), e.g. `public_html/mail-bridge.php`.
@@ -88,13 +88,44 @@ Every request is saved in the admin whether or not email works. To also get an e
 Build the zip of just the changed folders on your PC:
 
 ```
-git archive -o ..\chedcodes-site-update.zip HEAD app config resources routes public/css public/vendor database/migrations
+git archive -o ..\chedcodes-site-update.zip HEAD app bootstrap/app.php config resources routes public/css public/js public/vendor public/.htaccess public/uploads/.htaccess database/migrations
 ```
 
-On the server delete `app`, `config`, `resources`, `routes`, `public/css` and `public/vendor`, extract the zip, then open the setup page
+On the server delete `app`, `config`, `resources`, `routes`, `public/css`, `public/js` and `public/vendor`, extract the zip, then open the setup page
 (set `SETUP_TOKEN` again) and press **Set up / update the database**.
 
 Never delete `database/`, `public/uploads/`, `storage/` or `.env` on the server: they hold the content, the photos and the settings.
+
+## Security check before and after going live
+
+`.env` on the server must have:
+
+```
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://chedcodes.com
+SESSION_SECURE_COOKIE=true
+```
+
+`APP_DEBUG=true` on a live site shows your settings to anyone who causes an error, so it must stay `false`.
+
+Already built in:
+- The code, database, `.env` and logs live outside the public folder. Only `public` (or `public_html`) can be reached.
+- Hidden files, databases, backups and logs are blocked even if one ends up in the public folder.
+- HTTP is sent to HTTPS, and browsers are told to always use HTTPS.
+- Pages can't be put inside another site's frame (stops click-jacking), and there are no MIME tricks or directory listings.
+- Uploads must be real pictures, get random names, and nothing in `uploads` can run as a script.
+- Article HTML is cleaned (no scripts, only YouTube/Vimeo/Google embeds).
+- Sign-in: 6 tries a minute per person, new session on sign-in, passwords of 10+ characters, stored hashed.
+- Forms: CSRF tokens, a bot trap, and a few sends a minute per visitor.
+- The admin is kept out of Google and out of shared caches. The setup page only exists while `SETUP_TOKEN` is set.
+
+After it is live, check:
+1. `https://chedcodes.com/.env` → must say Forbidden or Not found.
+2. `https://chedcodes.com/setup/anything` → Not found (once `SETUP_TOKEN` is empty).
+3. `http://chedcodes.com` → jumps to `https://`.
+4. A test of the headers at https://securityheaders.com → grade A expected.
+5. Run `composer audit` on your PC now and then: it lists known security holes in the packages.
 
 ## After going live: Google
 

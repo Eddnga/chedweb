@@ -284,3 +284,11 @@ it('serves a sitemap and robots.txt', function () {
     $this->get('/sitemap.xml')->assertOk()->assertSee('/blog/', false);
     $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /admin');
 });
+
+it('sends safe headers and keeps the admin out of search', function () {
+    $this->get('/')->assertOk()
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    $this->get('/admin/login')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+});
