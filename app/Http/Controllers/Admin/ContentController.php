@@ -53,7 +53,7 @@ class ContentController extends Controller
                 default => ['nullable', 'string', 'max:300'],
             };
         }
-        $data = $request->validate($rules, ['url' => 'Links must start with https://'], collect($fields)->map(fn ($f) => Str::lower($f[0]))->all());
+        $data = $request->validate($rules, ['url' => 'Links must start with https://', 'uploaded' => 'That photo is too big for the server to accept. Try a smaller one (under 2 MB).'], collect($fields)->map(fn ($f) => Str::lower($f[0]))->all());
 
         $values = [];
         foreach ($fields as $key => [$label, $type, $default]) {

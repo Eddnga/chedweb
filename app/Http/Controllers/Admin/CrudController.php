@@ -158,7 +158,7 @@ abstract class CrudController extends Controller
             $rules['slug'] = ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9-]*$/'];
             $labels['slug'] = 'address';
         }
-        $data = $request->validate($rules, ['slug.regex' => 'The address can only have small letters, numbers and dashes.'], $labels);
+        $data = $request->validate($rules, ['slug.regex' => 'The address can only have small letters, numbers and dashes.', 'uploaded' => 'That photo is too big for the server to accept. Try a smaller one (under 2 MB).'], $labels);
 
         foreach ($this->fields() as $name => $f) {
             if ($f[1] === 'image') {

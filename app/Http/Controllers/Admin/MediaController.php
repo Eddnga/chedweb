@@ -13,7 +13,7 @@ class MediaController extends Controller
 {
     public function upload(Request $request): JsonResponse
     {
-        $request->validate(['photo' => ['required', ...array_slice(Media::RULE, 1)]], [], ['photo' => 'photo']);
+        $request->validate(['photo' => ['required', ...array_slice(Media::RULE, 1)]], ['uploaded' => 'That photo is too big for the server to accept. Try a smaller one (under 2 MB).'], ['photo' => 'photo']);
 
         return response()->json(['url' => Media::url(Media::store($request->file('photo'), 'articles'))]);
     }

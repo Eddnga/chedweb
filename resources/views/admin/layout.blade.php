@@ -139,6 +139,40 @@
     form.addEventListener('input', update); update();
   });
 })();
+
+// Big photos (straight from a phone or camera) are often bigger than the server accepts.
+// Shrink them in the browser before they are sent: at most 2000px wide or tall, as a good-quality JPEG.
+(function () {
+  var MAX = 2000, LIMIT = 1.5 * 1024 * 1024;
+  document.addEventListener('change', function (e) {
+    var input = e.target;
+    if (!input.matches || !input.matches('input[type=file][accept^="image"]') || !input.files || !input.files[0]) return;
+    var file = input.files[0];
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || (file.size <= LIMIT)) return;
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var scale = Math.min(1, MAX / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      var ctx = c.getContext('2d');
+      if (file.type !== 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      var keepPng = file.type === 'image/png' && file.size < 4 * 1024 * 1024 && scale === 1;
+      if (keepPng) return;
+      c.toBlob(function (blob) {
+        if (!blob || blob.size >= file.size) return;
+        try {
+          var dt = new DataTransfer();
+          dt.items.add(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+          input.files = dt.files;
+        } catch (err) {}
+      }, 'image/jpeg', 0.86);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
+  }, true);
+})();
 </script>
 @stack('scripts')
 </body>
