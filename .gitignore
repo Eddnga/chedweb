@@ -1,0 +1,9 @@
+/vendor
+/node_modules
+/public/hot
+.env
+.env.backup
+/database/*.sqlite
+/database/*.sqlite-*
+.phpunit.result.cache
+/.phpunit.cache
