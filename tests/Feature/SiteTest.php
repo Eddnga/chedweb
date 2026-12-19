@@ -106,6 +106,13 @@ it('strips raw HTML from articles', function () {
     $this->get($post->url())->assertDontSee('<script>alert(1)</script>', false)->assertDontSee('javascript:alert', false);
 });
 
+it('shows pages that have no description or photo', function () {
+    $p = Product::create(['name' => 'Bare product', 'slug' => 'bare-product', 'is_active' => true]);
+    $this->get($p->url())->assertOk()->assertSee('Bare product');
+    $post = Post::create(['title' => 'Bare post', 'slug' => 'bare-post', 'published_at' => now()]);
+    $this->get($post->url())->assertOk()->assertSee('Bare post');
+});
+
 it('serves a sitemap and robots.txt', function () {
     $this->get('/sitemap.xml')->assertOk()->assertSee('/blog/', false);
     $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /admin');

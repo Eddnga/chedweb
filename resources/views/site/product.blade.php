@@ -1,6 +1,6 @@
 @extends('site.layout')
 @section('title', ($product->seo_title ?: $product->name) . ' · ' . $c->site_name)
-@section('description', $product->seo_description ?: $product->summary)
+@section('description', (string) ($product->seo_description ?: $product->summary))
 @if ($product->image)@section('image', \App\Support\Media::url($product->image))@endif
 
 @section('content')

@@ -1,6 +1,6 @@
 @extends('site.layout')
 @section('title', ($project->seo_title ?: $project->client) . ' · ' . $c->site_name)
-@section('description', $project->seo_description ?: $project->what_we_did)
+@section('description', (string) ($project->seo_description ?: $project->what_we_did))
 @if ($project->image)@section('image', \App\Support\Media::url($project->image))@endif
 
 @section('content')

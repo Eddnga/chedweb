@@ -1,6 +1,6 @@
 @extends('site.layout')
 @section('title', ($post->seo_title ?: $post->title) . ' · ' . $c->site_name)
-@section('description', $post->seo_description ?: $post->excerpt)
+@section('description', (string) ($post->seo_description ?: $post->excerpt))
 @section('og_type', 'article')
 @if ($post->image)@section('image', \App\Support\Media::url($post->image))@endif
 @push('head')
