@@ -30,13 +30,13 @@ class PostController extends CrudController
         return [
             'title' => ['Title', 'text', ['required', 'string', 'max:200']],
             'tag' => ['Tag', 'text', ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9 &+-]*$/'], 'One word, e.g. SEO, AEO, Google, NFC, Branding'],
-            'excerpt' => ['Short intro', 'textarea', ['nullable', 'string', 'max:500'], 'Shown under the title and on Google.'],
+            'excerpt' => ['Short intro', 'textarea', ['nullable', 'string', 'max:500'], 'Shown under the title, and on Google when the Google description is empty.', 'limit' => 160],
             'image' => ['Cover photo', 'image', []],
             'icon' => ['Icon when there is no photo', 'select', ['nullable', 'in:' . implode(',', array_keys(Icons::PATHS))], 'options' => array_combine(array_keys(Icons::PATHS), array_keys(Icons::PATHS))],
             'body' => ['Article', 'richtext', ['nullable', 'string', 'max:100000']],
             'published_at' => ['Publish on', 'datetime', ['nullable', 'date'], 'Empty = draft (not on the site). A future date publishes it then.'],
-            'seo_title' => ['Google title', 'text', ['nullable', 'string', 'max:160']],
-            'seo_description' => ['Google description', 'textarea', ['nullable', 'string', 'max:300']],
+            'seo_title' => ['Google title', 'text', ['nullable', 'string', 'max:160'], 'Shown as the blue link on Google. Leave empty to use the name.', 'limit' => 60],
+            'seo_description' => ['Google description', 'textarea', ['nullable', 'string', 'max:300'], 'The grey text under the link on Google. Say what it is, who it is for and why click.', 'limit' => 160],
         ];
     }
 

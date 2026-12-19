@@ -1,7 +1,9 @@
 @php
     $title = trim($__env->yieldContent('title')) ?: $c->seo_title;
-    $description = trim($__env->yieldContent('description')) ?: $c->seo_description;
-    $image = trim($__env->yieldContent('image')) ?: $c->image('share_image');
+    $description = \Illuminate\Support\Str::limit(trim(strip_tags($__env->yieldContent('description') ?: $c->seo_description)), 200);
+    // Link previews always get a 1200×630 picture (a cut-to-size copy of the page's photo, or the share card)
+    $image = trim($__env->yieldContent('image')) ?: \App\Support\Media::share($c->get('share_image'));
+    $customIcon = ! empty(\App\Support\Content::all()['site_icon']);
     $nav = [['Services', route('home') . '#services', false], ['Products', route('home') . '#products', false],
         ['Work', route('work.index'), request()->routeIs('work.*')], ['Blog', route('blog.index'), request()->routeIs('blog.*')],
         ['About', route('home') . '#about', false]];
@@ -12,18 +14,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ $title }}</title>
-<meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 160) }}">
+<meta name="description" content="{{ \Illuminate\Support\Str::limit($description, 160) }}">
 <link rel="canonical" href="{{ url()->current() }}">
+<meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large')">
+
+{{-- Link previews: WhatsApp, Facebook, LinkedIn, X, Telegram, Slack --}}
 <meta property="og:type" content="@yield('og_type', 'website')">
 <meta property="og:site_name" content="{{ $c->site_name }}">
+<meta property="og:locale" content="en_KE">
 <meta property="og:title" content="{{ $title }}">
-<meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 200) }}">
+<meta property="og:description" content="{{ $description }}">
 <meta property="og:url" content="{{ url()->current() }}">
-@if ($image)<meta property="og:image" content="{{ $image }}">@endif
+<meta property="og:image" content="{{ $image }}">
+<meta property="og:image:secure_url" content="{{ $image }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ $title }}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $description }}">
+<meta name="twitter:image" content="{{ $image }}">
+@stack('meta')
+@if ($code = \App\Http\Controllers\Admin\AnalyticsController::code('google_verification'))<meta name="google-site-verification" content="{{ $code }}">@endif
+@if ($code = \App\Http\Controllers\Admin\AnalyticsController::code('bing_verification'))<meta name="msvalidate.01" content="{{ $code }}">@endif
+
+{{-- Icons: browser tabs, bookmarks, phone home screens --}}
+@if ($customIcon)
+    <link rel="icon" href="{{ $c->image('site_icon') }}">
+    <link rel="apple-touch-icon" href="{{ $c->image('site_icon') }}">
+@else
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/icons/icon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/icons/apple-touch-icon.png') }}">
+@endif
+<link rel="manifest" href="{{ asset('site.webmanifest') }}">
 <meta name="theme-color" content="#06112a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f8fc" media="(prefers-color-scheme: light)">
-<link rel="icon" href="{{ $c->image('logo_light') }}">
 <link rel="alternate" type="application/rss+xml" title="{{ $c->site_name }} blog" href="{{ route('blog.feed') }}">
 {{-- Pick the theme before anything is drawn: the visitor's choice, else their device's setting --}}
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);d.setAttribute('data-theme-now',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))})();</script>
@@ -37,6 +65,11 @@
     'sameAs' => array_values($c->socials()) ?: null,
 ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @stack('head')
+{{-- Google Analytics: only when connected in the admin, and never for the team while signed in --}}
+@if (($ga = \App\Http\Controllers\Admin\AnalyticsController::gaId()) && ! auth()->check())
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>
+<script src="{{ asset('js/ga.js') }}?v={{ @filemtime(public_path('js/ga.js')) }}" data-ga="{{ $ga }}" data-page-type="@yield('page_type', 'page')" data-item-name="@yield('item_name')" data-item-category="@yield('item_category')"></script>
+@endif
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

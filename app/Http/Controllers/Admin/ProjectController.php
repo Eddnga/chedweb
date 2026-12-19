@@ -34,8 +34,8 @@ class ProjectController extends CrudController
             'body' => ['The story', 'richtext', ['nullable', 'string', 'max:50000'], 'What the client needed, what we built, how it went. Add photos with the picture button.'],
             'is_published' => ['Show on the website', 'checkbox', ['boolean']],
             'sort' => ['Order', 'number', ['nullable', 'integer', 'min:0', 'max:9999'], 'Lower numbers come first; the home page shows the first 4.'],
-            'seo_title' => ['Google title', 'text', ['nullable', 'string', 'max:160']],
-            'seo_description' => ['Google description', 'textarea', ['nullable', 'string', 'max:300']],
+            'seo_title' => ['Google title', 'text', ['nullable', 'string', 'max:160'], 'Shown as the blue link on Google. Leave empty to use the name.', 'limit' => 60],
+            'seo_description' => ['Google description', 'textarea', ['nullable', 'string', 'max:300'], 'The grey text under the link on Google. Say what it is, who it is for and why click.', 'limit' => 160],
         ];
     }
 

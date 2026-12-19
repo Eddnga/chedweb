@@ -92,5 +92,7 @@ class DatabaseSeeder extends Seeder
             Post::create(['title' => $title, 'slug' => Post::uniqueSlug($title), 'tag' => $tag, 'image' => $image, 'icon' => $icon,
                 'excerpt' => $excerpt, 'body' => $body, 'published_at' => now()->subDays($i + 1)]);
         }
+
+        \App\Support\SeoDefaults::apply();
     }
 }

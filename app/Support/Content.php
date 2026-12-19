@@ -18,11 +18,13 @@ class Content
     public const FIELDS = [
         'Site & SEO' => [
             'site_name' => ['Site name', 'text', 'CHEDCODES'],
-            'seo_title' => ['Home page title (Google)', 'text', 'CHEDCODES · Websites, SEO & systems for African businesses'],
-            'seo_description' => ['Home page description (Google)', 'textarea', 'CHEDCODES builds websites, SEO and AEO, Google Business Profiles, brand identity, motion ads, NFC business cards and CHED Ops for businesses across Africa.'],
+            'seo_title' => ['Home page title (Google)', 'text', 'Web Design, SEO & Business Software in Kenya | CHEDCODES'],
+            'seo_description' => ['Home page description (Google)', 'textarea', 'CHEDCODES builds fast websites, SEO and AEO, Google Business Profiles, brands, motion ads, NFC business cards and CHED Ops software for businesses in Africa.'],
+            'seo_keywords' => ['What you want to be found for (one per line, used in the AI summary llms.txt)', 'list', "web design Nairobi\nwebsite design Kenya\nSEO and AEO services\nGoogle Business Profile setup\nbrand identity design\nmotion ads\nNFC business cards Kenya\nbusiness management software Africa"],
             'logo_dark' => ['Logo for the dark theme', 'image', 'images/logo-dark-bg.png'],
             'logo_light' => ['Logo for the light theme', 'image', 'images/logo-light-bg.png'],
-            'share_image' => ['Picture shown when the site is shared (1200×630)', 'image', 'images/ops-sales.jpg'],
+            'share_image' => ['Picture shown when a link is shared on WhatsApp, Facebook, LinkedIn or X (1200×630)', 'image', 'images/share-card.jpg'],
+            'site_icon' => ['Site icon (square, at least 512×512; shown in browser tabs and on phones)', 'image', 'images/icons/icon-512.png'],
         ],
         'Top of the page' => [
             'hero_eyebrow' => ['Small line above the headline', 'text', '> chedcodes --the-data-universe'],
@@ -49,6 +51,8 @@ class Content
         'Work' => [
             'work_title' => ['Heading', 'text', 'Built with brands across Africa.'],
             'work_text' => ['Text on the Work page', 'textarea', 'Websites, brands, ads and systems we have built for businesses across Africa.'],
+            'work_seo_title' => ['Work page title (Google)', 'text', 'Our Work: Websites, Brands & Systems in Africa | CHEDCODES'],
+            'work_seo_description' => ['Work page description (Google)', 'textarea', 'See websites, brand identities, motion ads and business systems CHEDCODES has built for companies in Kenya, Zimbabwe and across Africa.'],
         ],
         'How we work' => [
             'about_title' => ['Heading', 'text', 'From first call to launch, in four steps.'],
@@ -62,6 +66,8 @@ class Content
         'Blog' => [
             'blog_title' => ['Heading', 'text', 'Learn how to grow online.'],
             'blog_text' => ['Text on the Blog page', 'textarea', 'Plain-language guides on websites, Google, AI search, branding and running your business.'],
+            'blog_seo_title' => ['Blog page title (Google)', 'text', 'Blog: Websites, SEO, AEO & Growing Online | CHEDCODES'],
+            'blog_seo_description' => ['Blog page description (Google)', 'textarea', 'Plain-language guides on websites, Google, SEO, AEO and AI search, branding and NFC cards, to help African businesses get found and win customers.'],
         ],
         'Contact' => [
             'contact_title' => ['Heading', 'text', 'Tell us what you need. We reply within a day.'],
@@ -85,6 +91,16 @@ class Content
             'social_x' => ['X (Twitter) link', 'url', ''],
         ],
     ];
+
+    /** Recommended length for Google, shown as a live counter in the admin */
+    public static function limit(string $key): ?int
+    {
+        return match (true) {
+            str_ends_with($key, 'seo_title') => 60,
+            str_ends_with($key, 'seo_description') => 160,
+            default => null,
+        };
+    }
 
     public static function definition(string $key): ?array
     {

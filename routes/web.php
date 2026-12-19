@@ -15,6 +15,7 @@ Route::get('/blog/feed', [SiteController::class, 'feed'])->name('blog.feed');
 Route::get('/blog/{post:slug}', [SiteController::class, 'post'])->name('blog.show');
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SiteController::class, 'robots']);
+Route::get('/llms.txt', [SiteController::class, 'llms'])->name('llms');
 
 Route::middleware('throttle:forms')->group(function () {
     Route::post('/request', [FormController::class, 'enquiry'])->name('enquiry');
@@ -35,6 +36,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::post('/upload', [Admin\MediaController::class, 'upload'])->name('upload');
         Route::post('/preview', [Admin\MediaController::class, 'preview'])->name('preview');
+
+        Route::get('/insights', [Admin\InsightsController::class, 'index'])->name('insights');
+        Route::post('/insights/locate', [Admin\InsightsController::class, 'locate'])->name('insights.locate');
+        Route::get('/analytics', [Admin\AnalyticsController::class, 'edit'])->name('analytics');
+        Route::post('/analytics', [Admin\AnalyticsController::class, 'update'])->name('analytics.update');
 
         Route::get('/content', [Admin\ContentController::class, 'edit'])->name('content');
         Route::post('/content', [Admin\ContentController::class, 'update'])->name('content.update');

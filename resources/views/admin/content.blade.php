@@ -27,9 +27,9 @@
                         </div>
                     </div>
                 @elseif (in_array($type, ['textarea', 'list']))
-                    <textarea id="f-{{ $key }}" name="{{ $key }}" rows="{{ $type === 'list' ? 6 : 3 }}" placeholder="{{ $default }}">{{ old($key, $saved[$key] ?? '') }}</textarea>
+                    <textarea id="f-{{ $key }}" name="{{ $key }}" rows="{{ $type === 'list' ? 6 : 3 }}" placeholder="{{ $default }}" @if ($l = \App\Support\Content::limit($key)) data-limit="{{ $l }}" @endif>{{ old($key, $saved[$key] ?? '') }}</textarea>
                 @else
-                    <input id="f-{{ $key }}" type="{{ in_array($type, ['email', 'url']) ? $type : 'text' }}" name="{{ $key }}" value="{{ old($key, $saved[$key] ?? '') }}" placeholder="{{ $default }}">
+                    <input id="f-{{ $key }}" type="{{ in_array($type, ['email', 'url']) ? $type : 'text' }}" name="{{ $key }}" value="{{ old($key, $saved[$key] ?? '') }}" placeholder="{{ $default }}" @if ($l = \App\Support\Content::limit($key)) data-limit="{{ $l }}" @endif>
                 @endif
                 @error($key)<span class="error">{{ $message }}</span>@enderror
             </div>

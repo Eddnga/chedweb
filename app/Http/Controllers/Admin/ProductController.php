@@ -29,7 +29,7 @@ class ProductController extends CrudController
             'name' => ['Name', 'text', ['required', 'string', 'max:120']],
             'eyebrow' => ['Small line above', 'text', ['nullable', 'string', 'max:120'], 'e.g. "ops.chedcodes.com" or "nfc business cards"'],
             'headline' => ['Big heading on the card', 'text', ['nullable', 'string', 'max:160'], 'Leave empty to use the name. E.g. "Tap. Share. Done."'],
-            'summary' => ['Short description', 'textarea', ['nullable', 'string', 'max:600']],
+            'summary' => ['Short description', 'textarea', ['nullable', 'string', 'max:600'], 'On the product card, and on Google when the Google description is empty.', 'limit' => 160],
             'image' => ['Photo', 'image', []],
             'tags' => ['Tags', 'text', ['nullable', 'string', 'max:300'], 'Separate with commas: tasks, hr, finance'],
             'price_label' => ['Price', 'text', ['nullable', 'string', 'max:60'], 'e.g. "$25" or "KES 2,500". Leave empty to hide the price.'],
@@ -42,8 +42,8 @@ class ProductController extends CrudController
             'is_featured' => ['Highlight it (blue card)', 'checkbox', ['boolean']],
             'is_active' => ['Show on the website', 'checkbox', ['boolean']],
             'sort' => ['Order', 'number', ['nullable', 'integer', 'min:0', 'max:9999'], 'Lower numbers come first.'],
-            'seo_title' => ['Google title', 'text', ['nullable', 'string', 'max:160']],
-            'seo_description' => ['Google description', 'textarea', ['nullable', 'string', 'max:300']],
+            'seo_title' => ['Google title', 'text', ['nullable', 'string', 'max:160'], 'Shown as the blue link on Google. Leave empty to use the name.', 'limit' => 60],
+            'seo_description' => ['Google description', 'textarea', ['nullable', 'string', 'max:300'], 'The grey text under the link on Google. Say what it is, who it is for and why click.', 'limit' => 160],
         ];
     }
 

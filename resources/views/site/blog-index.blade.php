@@ -1,6 +1,8 @@
 @extends('site.layout')
-@section('title', ($tag ? '#' . $tag . ' · ' : '') . 'Blog · ' . $c->site_name)
-@section('description', $c->blog_text)
+@section('title', ($tag ? '#' . $tag . ' articles · ' . $c->site_name : $c->blog_seo_title))
+@section('description', $c->blog_seo_description)
+
+@section('page_type', 'blog')
 
 @section('content')
 <div class="wrap">

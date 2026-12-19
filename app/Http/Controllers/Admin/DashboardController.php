@@ -33,6 +33,7 @@ class DashboardController extends Controller
                 ['Requests this month', $thisMonth, route('admin.enquiries.index'), 'trend', 'amber', $this->delta($thisMonth, $lastMonth)],
                 ['Subscribers', Subscriber::active()->count(), route('admin.subscribers.index'), 'mail', 'green',
                     '+' . Subscriber::active()->where('created_at', '>=', now()->startOfMonth())->count() . ' this month'],
+                ['Visitors, last 30 days', $this->visitors(), route('admin.insights'), 'users', '', null],
                 ['Articles live', Post::live()->count(), route('admin.posts.index'), 'file', 'violet', null],
             ],
             'chart' => [
@@ -48,6 +49,15 @@ class DashboardController extends Controller
             'drafts' => Post::where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '>', now()))->latest('updated_at')->limit(4)->get(),
             'counts' => ['products' => Product::count(), 'projects' => Project::count()],
         ]);
+    }
+
+    protected function visitors(): int
+    {
+        try {
+            return \Illuminate\Support\Facades\DB::table('page_views')->where('created_at', '>=', now()->subDays(30))->distinct()->count('visitor');
+        } catch (\Throwable) {
+            return 0;   // before the insights tables exist
+        }
     }
 
     /** How many were made on each of the last $days days */

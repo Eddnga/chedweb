@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\ServiceGroup;
 use App\Models\Testimonial;
+use App\Support\Content;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -97,5 +98,65 @@ class SiteController extends Controller
     {
         return response("User-agent: *\nDisallow: /admin\nDisallow: /setup\n\nSitemap: " . route('sitemap') . "\n")
             ->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /**
+     * llms.txt: a plain summary of who CHEDCODES is and what it offers, for AI assistants
+     * (ChatGPT, Gemini, Claude, Perplexity) that read it when people ask for recommendations.
+     */
+    public function llms(): Response
+    {
+        $c = Content::class;
+        $lines = ['# ' . $c::get('site_name'), '', '> ' . $c::get('seo_description'), ''];
+        $lines[] = $c::get('hero_text');
+        $lines[] = '';
+        $lines[] = 'Based in ' . $c::get('footer_location') . ', working with businesses across Africa.';
+        if ($email = $c::get('contact_email')) {
+            $lines[] = 'Contact: ' . $email . ($c::get('whatsapp') ? ' · WhatsApp +' . preg_replace('/\D+/', '', $c::get('whatsapp')) : '');
+        }
+        $lines[] = 'Request a free call: ' . route('home') . '#contact';
+
+        $lines[] = '';
+        $lines[] = '## Services';
+        foreach (ServiceGroup::orderBy('sort')->with(['services' => fn ($q) => $q->where('is_active', true)])->get() as $g) {
+            foreach ($g->services as $s) {
+                $lines[] = "- {$s->title} ({$g->title}): {$s->summary}";
+            }
+        }
+
+        $products = Product::shown()->get();
+        if ($products->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '## Products';
+            foreach ($products as $p) {
+                $lines[] = "- [{$p->name}]({$p->url()}): " . ($p->seo_description ?: $p->summary) . ($p->price_label ? " From {$p->price_label}." : '');
+            }
+        }
+
+        $projects = Project::shown()->limit(20)->get();
+        if ($projects->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '## Work';
+            foreach ($projects as $p) {
+                $lines[] = "- [{$p->client}]({$p->url()}): " . ($p->what_we_did ?: '') . ($p->result ? " Result: {$p->result}." : '');
+            }
+        }
+
+        $posts = Post::live()->limit(30)->get();
+        if ($posts->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '## Guides';
+            foreach ($posts as $p) {
+                $lines[] = "- [{$p->title}]({$p->url()}): " . ($p->seo_description ?: $p->excerpt);
+            }
+        }
+
+        if ($keywords = $c::lines('seo_keywords')) {
+            $lines[] = '';
+            $lines[] = '## Known for';
+            $lines[] = implode(', ', $keywords);
+        }
+
+        return response(implode("\n", $lines) . "\n")->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 }

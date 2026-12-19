@@ -50,6 +50,9 @@ class Icons
         'trend' => '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
         'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
         'key' => '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+        'bolt' => '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+        'chart' => '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+        'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     ];
 
     public static function admin(string $name, int $size = 18): string

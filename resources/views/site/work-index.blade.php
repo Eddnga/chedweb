@@ -1,6 +1,8 @@
 @extends('site.layout')
-@section('title', 'Our work · ' . $c->site_name)
-@section('description', $c->work_text)
+@section('title', $c->work_seo_title)
+@section('description', $c->work_seo_description)
+
+@section('page_type', 'work')
 
 @section('content')
 <div class="wrap">

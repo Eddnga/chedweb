@@ -12,7 +12,7 @@
     @if (session('enquiry_sent'))
         <div class="form"><div class="notice" role="status">{{ $c->contact_thanks }}</div></div>
     @else
-        <form class="form" method="post" action="{{ route('enquiry') }}">
+        <form class="form" method="post" action="{{ route('enquiry') }}" @if ($product) data-item="{{ $product->name }}" @endif>
             @csrf
             <input type="hidden" name="page" value="{{ request()->path() }}">
             @if ($product)<input type="hidden" name="product_id" value="{{ $product->id }}">@endif

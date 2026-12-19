@@ -1,7 +1,11 @@
 @extends('site.layout')
-@section('title', ($project->seo_title ?: $project->client) . ' · ' . $c->site_name)
+@section('title', $project->seo_title ?: $project->client . ' · ' . $c->site_name)
 @section('description', (string) ($project->seo_description ?: $project->what_we_did))
-@if ($project->image)@section('image', \App\Support\Media::url($project->image))@endif
+@if ($project->image)@section('image', \App\Support\Media::share($project->image))@endif
+
+@section('page_type', 'project')
+@section('item_name', $project->client)
+@section('item_category', (string) ($project->category ?: 'Work'))
 
 @section('content')
 <div class="wrap">

@@ -5,6 +5,7 @@
         ['Dashboard', 'admin.dashboard', 'admin.dashboard', 'home', null],
         ['Requests', 'admin.enquiries.index', 'admin.enquiries.*', 'inbox', $newRequests ?: null],
         ['Subscribers', 'admin.subscribers.index', 'admin.subscribers.*', 'mail', null],
+        ['Visitor insights', 'admin.insights', 'admin.insights*', 'chart', null],
         'Website',
         ['Page text & photos', 'admin.content', 'admin.content*', 'type', null],
         ['Services', 'admin.services', 'admin.services*', 'grid', null],
@@ -13,6 +14,7 @@
         ['Blog', 'admin.posts.index', 'admin.posts.*', 'file', null],
         ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'quote', null],
         'Settings',
+        ['Analytics & search', 'admin.analytics', 'admin.analytics*', 'globe', null],
         ['People & password', 'admin.users.index', 'admin.users.*', 'key', null],
     ];
     $me = auth()->user();
@@ -26,7 +28,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title', 'Admin') · {{ $c->site_name }}</title>
-<link rel="icon" href="{{ $c->image('logo_light') }}">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48"><link rel="icon" type="image/png" href="{{ asset('images/icons/icon-32.png') }}">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);d.setAttribute('data-theme-now',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ @filemtime(public_path('css/site.css')) }}">
@@ -107,6 +109,34 @@
     if (m.hasAttribute('data-open-now')) m.showModal();
   });
   setTimeout(function () { var t = document.querySelector('.toast:not(.err)'); t && t.remove(); }, 5000);
+
+  // Google lengths: a live counter under each SEO box (empty boxes count the text Google would use instead)
+  document.querySelectorAll('[data-limit]').forEach(function (el) {
+    var max = +el.dataset.limit, out = document.createElement('span');
+    out.className = 'counter';
+    el.insertAdjacentElement('afterend', out);
+    function update() {
+      var n = (el.value || el.placeholder || '').trim().length, using = !el.value.trim() && el.placeholder;
+      out.textContent = n + ' / ' + max + (using ? ' (using the original text)' : '') + (n > max ? ' · Google will cut this short' : n < max * .5 ? ' · could say more' : ' · good length');
+      out.className = 'counter ' + (n > max ? 'over' : n < max * .5 ? 'short' : 'ok');
+    }
+    el.addEventListener('input', update); update();
+  });
+
+  // A Google result preview on edit forms
+  document.querySelectorAll('[data-serp]').forEach(function (box) {
+    var form = box.closest('form');
+    function val(names) { for (var i = 0; i < names.length; i++) { var el = form.querySelector('[name="' + names[i] + '"]'); if (el && el.value.trim()) return el.value.trim(); } return ''; }
+    function update() {
+      var name = val(['title', 'name', 'client']), slug = val(['slug']) || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      var title = val(['seo_title']) || (name ? name + ' · ' + box.dataset.suffix : 'Your page title');
+      var desc = val(['seo_description', 'excerpt', 'summary', 'what_we_did']) || 'Add a Google description so people know why to click.';
+      box.querySelector('.serp-url').textContent = box.dataset.site + ' › ' + (slug || '…');
+      box.querySelector('.serp-title').textContent = title.length > 60 ? title.slice(0, 59) + '…' : title;
+      box.querySelector('.serp-desc').textContent = desc.length > 160 ? desc.slice(0, 157) + '…' : desc;
+    }
+    form.addEventListener('input', update); update();
+  });
 })();
 </script>
 @stack('scripts')

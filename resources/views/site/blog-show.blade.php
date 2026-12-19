@@ -1,8 +1,8 @@
 @extends('site.layout')
-@section('title', ($post->seo_title ?: $post->title) . ' · ' . $c->site_name)
+@section('title', $post->seo_title ?: $post->title . ' · ' . $c->site_name)
 @section('description', (string) ($post->seo_description ?: $post->excerpt))
 @section('og_type', 'article')
-@if ($post->image)@section('image', \App\Support\Media::url($post->image))@endif
+@if ($post->image)@section('image', \App\Support\Media::share($post->image))@endif
 @push('head')
 <script type="application/ld+json">{!! json_encode(array_filter([
     '@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post->title,
@@ -12,6 +12,10 @@
     'mainEntityOfPage' => $post->url(),
 ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
+
+@section('page_type', 'blog_post')
+@section('item_name', $post->title)
+@section('item_category', (string) ($post->tag ?: 'Blog'))
 
 @section('content')
 <article class="wrap">

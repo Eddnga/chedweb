@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        // Count visits on every request, including pages that do not exist (404)
+        $middleware->append(\App\Http\Middleware\TrackPageView::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

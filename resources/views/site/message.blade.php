@@ -1,6 +1,7 @@
 @extends('site.layout')
 @section('title', $heading . ' · ' . $c->site_name)
-@push('head')<meta name="robots" content="noindex">@endpush
+@section('page_type', $pageType ?? 'page')
+@section('robots', 'noindex, follow')
 @section('content')
 <div class="wrap" style="padding:80px 32px 120px;max-width:760px">
     <span class="eyebrow">// {{ $eyebrow ?? 'chedcodes' }}</span>

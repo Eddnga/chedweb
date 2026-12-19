@@ -7,6 +7,7 @@
             $value = old($name, $item->{$name});
             $wide = in_array($type, ['textarea', 'richtext', 'image'], true) || $loop->first;
             $fid = ($prefix ?? 'f') . '-' . $name;
+            $limit = isset($f['limit']) ? 'data-limit=' . (int) $f['limit'] : '';
         @endphp
         <div class="field {{ $wide ? 'wide' : '' }}">
             @if ($type === 'checkbox')
@@ -15,7 +16,7 @@
                 <label for="{{ $fid }}">{{ $label }}</label>
                 @switch($type)
                     @case('textarea')
-                        <textarea id="{{ $fid }}" name="{{ $name }}" rows="3">{{ $value }}</textarea>
+                        <textarea id="{{ $fid }}" name="{{ $name }}" rows="3" {{ $limit }}>{{ $value }}</textarea>
                         @break
                     @case('richtext')
                         @include('admin.partials.richtext', ['name' => $name, 'value' => $value, 'id' => $fid])
@@ -40,7 +41,7 @@
                         <input id="{{ $fid }}" type="number" name="{{ $name }}" value="{{ $value }}">
                         @break
                     @default
-                        <input id="{{ $fid }}" type="text" name="{{ $name }}" value="{{ $value }}" @if ($type === 'url') inputmode="url" placeholder="https://" @endif>
+                        <input id="{{ $fid }}" type="text" name="{{ $name }}" value="{{ $value }}" {{ $limit }} @if ($type === 'url') inputmode="url" placeholder="https://" @endif>
                 @endswitch
             @endif
             @if ($help)<span class="help">{{ $help }}</span>@endif
@@ -55,4 +56,15 @@
             </div>
         @endif
     @endforeach
+    @if (array_key_exists('seo_title', $fields))
+        {{-- How it will look on Google, updated as you type --}}
+        <div class="field wide">
+            <span class="label">How it looks on Google</span>
+            <div class="serp" data-serp data-site="{{ preg_replace('#^https?://#', '', rtrim(url('/'), '/')) }}" data-suffix="{{ $c->site_name }}">
+                <span class="serp-url"></span>
+                <span class="serp-title"></span>
+                <span class="serp-desc"></span>
+            </div>
+        </div>
+    @endif
 </div>

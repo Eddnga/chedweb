@@ -50,6 +50,52 @@ class Media
         }
     }
 
+    /**
+     * A 1200×630 copy of a photo for link previews (WhatsApp, Facebook, LinkedIn, X).
+     * Made once and kept in uploads/share; light enough for WhatsApp to show it.
+     * Falls back to the photo itself if the server cannot resize images.
+     */
+    public static function share(?string $path): string
+    {
+        if (! $path || preg_match('#^https?://#', $path)) {
+            return self::url($path);
+        }
+        $source = public_path($path);
+        if (! is_file($source) || ! function_exists('imagecreatetruecolor')) {
+            return self::url($path);
+        }
+        $target = 'uploads/share/' . substr(sha1($path . '|' . filemtime($source)), 0, 20) . '.jpg';
+        if (is_file(public_path($target))) {
+            return asset($target);
+        }
+
+        try {
+            $img = @imagecreatefromstring((string) file_get_contents($source));
+            if (! $img) {
+                return self::url($path);
+            }
+            [$w, $h] = [imagesx($img), imagesy($img)];
+            // Fill 1200×630, cutting the edges evenly (like object-fit: cover)
+            $scale = max(1200 / $w, 630 / $h);
+            $cw = (int) round(1200 / $scale);
+            $ch = (int) round(630 / $scale);
+            $out = imagecreatetruecolor(1200, 630);
+            imagefill($out, 0, 0, imagecolorallocate($out, 6, 17, 42));
+            imagecopyresampled($out, $img, 0, 0, (int) (($w - $cw) / 2), (int) (($h - $ch) / 2), 1200, 630, $cw, $ch);
+            File::ensureDirectoryExists(public_path('uploads/share'));
+            imageinterlace($out, true);
+            imagejpeg($out, public_path($target), 84);
+            imagedestroy($img);
+            imagedestroy($out);
+
+            return asset($target);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return self::url($path);
+        }
+    }
+
     public static function url(?string $path): string
     {
         if (! $path) {

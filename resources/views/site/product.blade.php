@@ -1,7 +1,11 @@
 @extends('site.layout')
-@section('title', ($product->seo_title ?: $product->name) . ' · ' . $c->site_name)
+@section('title', $product->seo_title ?: $product->name . ' · ' . $c->site_name)
 @section('description', (string) ($product->seo_description ?: $product->summary))
-@if ($product->image)@section('image', \App\Support\Media::url($product->image))@endif
+@if ($product->image)@section('image', \App\Support\Media::share($product->image))@endif
+
+@section('page_type', 'product')
+@section('item_name', $product->name)
+@section('item_category', 'Products')
 
 @section('content')
 <div class="wrap">

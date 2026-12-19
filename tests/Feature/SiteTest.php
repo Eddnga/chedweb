@@ -151,6 +151,78 @@ it('shows pages that have no description or photo', function () {
     $this->get($post->url())->assertOk()->assertSee('Bare post');
 });
 
+it('gives every page search titles, descriptions, icons and a 1200×630 share picture', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('<title>Web Design, SEO &amp; Business Software in Kenya | CHEDCODES</title>', false)
+        ->assertSee('property="og:image:width" content="1200"', false)
+        ->assertSee('name="twitter:card" content="summary_large_image"', false)
+        ->assertSee('images/icons/apple-touch-icon.png', false)
+        ->assertSee('site.webmanifest', false)
+        ->assertSee('rel="preload" as="image"', false);
+    $this->get('/products/ched-ops')->assertSee('<title>CHED Ops: Business Management Software for Africa</title>', false);
+    $this->get('/blog/what-is-aeo-and-why-your-business-needs-it-now')->assertSee('Answer Engine Optimisation is and four simple steps', false);
+    $this->get('/work')->assertSee('<title>Our Work: Websites, Brands &amp; Systems in Africa | CHEDCODES</title>', false);
+    $this->get('/blog')->assertSee('Blog: Websites, SEO, AEO &amp; Growing Online', false);
+
+    foreach (\App\Support\SeoDefaults::PRODUCTS + \App\Support\SeoDefaults::POSTS as $seo) {
+        expect(mb_strlen($seo['seo_title']))->toBeLessThanOrEqual(60)->and(mb_strlen($seo['seo_description']))->toBeLessThanOrEqual(160);
+    }
+});
+
+it('keeps SEO text already written in the admin', function () {
+    Product::where('slug', 'ched-ops')->update(['seo_title' => 'My own title']);
+    \App\Support\SeoDefaults::apply();
+    expect(Product::where('slug', 'ched-ops')->value('seo_title'))->toBe('My own title');
+});
+
+it('writes an llms.txt summary for AI assistants', function () {
+    $this->get('/llms.txt')->assertOk()->assertSee('# CHEDCODES')->assertSee('## Services')->assertSee('SEO & AEO')
+        ->assertSee('## Products')->assertSee('CHED Ops')->assertSee('## Guides');
+});
+
+it('counts visits privately, without bots or the team', function () {
+    $this->withHeaders(['User-Agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile Safari/604.1'])->get('/')->assertOk();
+    $this->withHeaders(['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile', 'Referer' => 'https://www.google.com/'])->get('/blog');
+    $this->withHeaders(['User-Agent' => 'Googlebot/2.1'])->get('/');
+    $this->withHeaders(['User-Agent' => 'Mozilla/5.0 Chrome/120'])->get('/nothing-here')->assertNotFound();
+
+    $rows = \Illuminate\Support\Facades\DB::table('page_views')->orderBy('id')->get();
+    expect($rows)->toHaveCount(3)
+        ->and($rows[0]->path)->toBe('/')->and($rows[0]->device)->toBe('Mobile')->and($rows[0]->browser)->toBe('Safari')
+        ->and($rows[0]->title)->toContain('CHEDCODES')
+        ->and($rows[1]->referrer)->toBe('google.com')
+        ->and($rows[2]->title)->toBe('404 Not found');
+
+    // Signed in to the admin: not counted
+    $this->actingAs(User::factory()->create())->withHeaders(['User-Agent' => 'Mozilla/5.0 Chrome/120'])->get('/');
+    expect(\Illuminate\Support\Facades\DB::table('page_views')->count())->toBe(3);
+
+    $this->get('/admin/insights?d=30')->assertOk()->assertSee('Visitor insights')->assertSee('Most viewed pages')->assertSee('google.com');
+    $this->get('/admin')->assertOk()->assertSee('Visitors, last 30 days');
+});
+
+it('connects Google Analytics, Search Console and Bing from the admin', function () {
+    $this->get('/')->assertDontSee('googletagmanager', false);
+
+    $this->actingAs(User::factory()->create());
+    $this->post('/admin/analytics', [
+        'ga_id' => "<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-AB12CD34EF\"></script>",
+        'google_verification' => '<meta name="google-site-verification" content="abc123XYZ_verify" />',
+        'bing_verification' => 'B1NGCODE1234',
+    ])->assertRedirect();
+    $this->get('/admin/analytics')->assertOk()->assertSee('G-AB12CD34EF');
+
+    // The team, signed in, is not tracked by Google either
+    $this->get('/')->assertDontSee('googletagmanager', false);
+    auth()->logout();
+
+    $this->get('/')->assertOk()
+        ->assertSee('id=G-AB12CD34EF', false)->assertSee('data-page-type="home"', false)
+        ->assertSee('<meta name="google-site-verification" content="abc123XYZ_verify">', false)
+        ->assertSee('<meta name="msvalidate.01" content="B1NGCODE1234">', false);
+    $this->get('/products/nfc-business-cards')->assertSee('data-item-name="NFC business cards"', false);
+});
+
 it('serves a sitemap and robots.txt', function () {
     $this->get('/sitemap.xml')->assertOk()->assertSee('/blog/', false);
     $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /admin');
