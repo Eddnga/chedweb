@@ -128,29 +128,87 @@
             @endfor
         </div>
     </div>
-    <div class="wrap footer-row">
-        <img class="logo-dark" src="{{ $c->image('logo_dark') }}" alt="{{ $c->site_name }}">
-        <img class="logo-light" src="{{ $c->image('logo_light') }}" alt="{{ $c->site_name }}">
-        <nav aria-label="Footer">
-            <a href="{{ route('home') }}#services">Services</a>
-            @foreach (\App\Models\Product::shown()->get(['name', 'slug']) as $p)
-                <a href="{{ $p->url() }}">{{ $p->name }}</a>
-            @endforeach
-            <a href="{{ route('work.index') }}">Work</a>
-            <a href="{{ route('blog.index') }}">Blog</a>
-            @foreach ($c->socials() as $name => $url)
-                <a href="{{ $url }}" rel="noopener" target="_blank">{{ $name }}</a>
+    @php
+        $footerServices = \App\Models\Service::where('is_active', true)->whereHas('group')->orderBy('service_group_id')->orderBy('sort')->limit(9)->pluck('title');
+        $footerProducts = \App\Models\Product::shown()->get(['name', 'slug']);
+        $social = ['Facebook' => 'M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v6h4v-6h3l1-4h-4V8z',
+            'Instagram' => 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm5.5-1.5h.01',
+            'LinkedIn' => 'M4 9h4v11H4zM6 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h4v1.6c.6-1 1.8-1.9 3.6-1.9 3.2 0 4.4 2 4.4 5.3V20h-4v-5.3c0-1.5-.3-2.7-1.8-2.7s-2.2 1.1-2.2 2.7V20h-4z',
+            'TikTok' => 'M15 3c.3 2.3 1.9 4 4 4.3v3.2c-1.5 0-2.9-.5-4-1.3V15a6 6 0 1 1-6-6v3.3A2.7 2.7 0 1 0 11.7 15V3z',
+            'YouTube' => 'M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z',
+            'X' => 'M4 4l6.6 8.8L4.3 20H6l5.4-6.1L16 20h4l-7-9.3L18.9 4h-1.7l-5 5.6L8 4z'];
+    @endphp
+    <div class="wrap footer-grid">
+        <div class="footer-brand">
+            <a href="{{ route('home') }}" aria-label="{{ $c->site_name }} home">
+                <img class="logo-dark" src="{{ $c->image('logo_dark') }}" alt="{{ $c->site_name }}">
+                <img class="logo-light" src="{{ $c->image('logo_light') }}" alt="{{ $c->site_name }}">
+            </a>
+            <p>{{ $c->hero_text }}</p>
+            @if ($c->socials())
+                <div class="footer-social">
+                    @foreach ($c->socials() as $name => $url)
+                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $c->site_name }} on {{ $name }}" title="{{ $name }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ $social[$name] ?? '' }}"/></svg></a>
+                    @endforeach
+                </div>
+            @endif
+            @if ($c->google_review_url)
+                <a class="review-btn" href="{{ $c->google_review_url }}" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span> Review us on Google</a>
+            @elseif ($c->google_profile_url)
+                <a class="review-btn" href="{{ $c->google_profile_url }}" target="_blank" rel="noopener"><span aria-hidden="true">★</span> See us on Google</a>
+            @endif
+        </div>
+
+        <nav class="footer-col" aria-label="Services">
+            <h4>Services</h4>
+            @foreach ($footerServices as $title)
+                <a href="{{ route('home') }}#services">{{ $title }}</a>
             @endforeach
         </nav>
-        <span class="copy">© {{ date('Y') }} {{ $c->site_name }} · {{ $c->place() }}</span>
+
+        <nav class="footer-col" aria-label="Products and company">
+            @if ($footerProducts->isNotEmpty())
+                <h4>Products</h4>
+                @foreach ($footerProducts as $p)
+                    <a href="{{ $p->url() }}">{{ $p->name }}</a>
+                @endforeach
+            @endif
+            <h4 @if ($footerProducts->isNotEmpty()) style="margin-top:22px" @endif>Company</h4>
+            <a href="{{ route('home') }}#about">How we work</a>
+            <a href="{{ route('work.index') }}">Our work</a>
+            <a href="{{ route('blog.index') }}">Blog</a>
+            <a href="{{ route('home') }}#faq">Questions</a>
+        </nav>
+
+        <div class="footer-col footer-contact">
+            <h4>Get in touch</h4>
+            @if ($wa = $c->whatsappUrl('Hello CHEDCODES'))
+                <a href="{{ $wa }}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>Chat on WhatsApp</a>
+            @endif
+            @if ($tel = $c->telUrl())
+                <a href="{{ $tel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>{{ $c->phone }}</a>
+            @endif
+            @if ($c->contact_email)
+                <a href="mailto:{{ $c->contact_email }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>{{ $c->contact_email }}</a>
+            @endif
+            <span class="footer-line">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                @if ($c->map_link)<a href="{{ $c->map_link }}" target="_blank" rel="noopener">{{ $c->place(true) }}</a>@else<span>{{ $c->place(true) }}</span>@endif
+            </span>
+            @if ($hours = $c->hours())
+                <span class="footer-line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>{!! implode('<br>', array_map('e', $hours)) !!}</span></span>
+            @endif
+            <a href="{{ route('home') }}#contact" class="btn btn-primary btn-sm footer-cta">{{ $c->hero_button }}</a>
+        </div>
     </div>
-    <div class="wrap footer-nap">
-        <span>@if ($c->map_link)<a href="{{ $c->map_link }}" target="_blank" rel="noopener">{{ $c->place(true) }}</a>@else{{ $c->place(true) }}@endif</span>
-        @if ($tel = $c->telUrl())<a href="{{ $tel }}">{{ $c->phone }}</a>@endif
-        @if ($c->contact_email)<a href="mailto:{{ $c->contact_email }}">{{ $c->contact_email }}</a>@endif
-        @if ($hours = $c->hours())<span>{{ implode(' · ', $hours) }}</span>@endif
-        @if ($c->google_review_url)<a class="review-btn" href="{{ $c->google_review_url }}" target="_blank" rel="noopener">★ Review us on Google</a>@elseif ($c->google_profile_url)<a class="review-btn" href="{{ $c->google_profile_url }}" target="_blank" rel="noopener">★ See us on Google</a>@endif
-    </div>
+    <div class="wrap"><div class="footer-bottom">
+        <span>© {{ date('Y') }} {{ $c->site_name }} · {{ $c->place() }}</span>
+        <span class="footer-bottom-links">
+            <a href="{{ route('sitemap') }}">Sitemap</a>
+            <a href="{{ route('blog.feed') }}">RSS</a>
+            <button type="button" data-theme-toggle class="footer-theme">Light / dark</button>
+        </span>
+    </div></div>
 </footer>
 
 <script>
