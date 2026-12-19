@@ -74,7 +74,8 @@ it('keeps the admin behind a sign-in', function () {
 
     $user = User::factory()->create(['password' => 'a-long-password']);
     $this->post('/admin/login', ['email' => $user->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
-    $this->post('/admin/login', ['email' => $user->email, 'password' => 'a-long-password'])->assertRedirect('/admin');
+    // Signing in goes back to the page that asked for it (here the requests list)
+    $this->post('/admin/login', ['email' => $user->email, 'password' => 'a-long-password'])->assertRedirect('/admin/enquiries');
     $this->get('/admin')->assertOk()->assertSee('New requests');
 });
 
