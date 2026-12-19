@@ -25,6 +25,8 @@ class TestimonialController extends CrudController
         return route('home') . '#testimonials';
     }
 
+    protected function icon(): string { return 'quote'; }
+
     protected function fields(): array
     {
         return [

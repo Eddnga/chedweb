@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\Markdown;
+use App\Support\Html;
 use App\Support\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +20,6 @@ class MediaController extends Controller
 
     public function preview(Request $request): JsonResponse
     {
-        return response()->json(['html' => Markdown::html((string) $request->input('text'))]);
+        return response()->json(['html' => Html::render((string) $request->input('text'))]);
     }
 }

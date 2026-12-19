@@ -1,25 +1,29 @@
 @extends('admin.layout')
 @section('title', 'Page text & photos')
+@section('crumb', 'Website / Page text & photos')
 @section('content')
-<div class="topbar"><h1>Page text & photos</h1><div class="sub">The words, pictures and contact details on the website. Empty boxes use the original text.</div></div>
+<div class="page-head">
+    <div><h1>Page text & photos</h1><p>The words, pictures and contact details on the website. Empty boxes use the original text, shown faintly.</p></div>
+    <div class="right"><a href="{{ route('home') }}" target="_blank" class="btn btn-ghost btn-sm2">{!! \App\Support\Icons::admin('eye', 16) !!} See the website</a></div>
+</div>
 <nav class="tabs">
     @foreach ($sections as $s)
         <a href="{{ route('admin.content', ['section' => $s]) }}" class="{{ $s === $section ? 'on' : '' }}">{{ $s }}</a>
     @endforeach
 </nav>
-<form method="post" action="{{ route('admin.content.update') }}" enctype="multipart/form-data" class="panel" style="max-width:860px">
+<form method="post" action="{{ route('admin.content.update') }}" enctype="multipart/form-data" class="card-a" style="max-width:980px">
     @csrf
     <input type="hidden" name="section" value="{{ $section }}">
-    <div class="fields">
+    <div class="fields two">
         @foreach ($fields as $key => [$label, $type, $default])
-            <div class="field">
+            <div class="field {{ in_array($type, ['textarea', 'list', 'image']) ? 'wide' : '' }}">
                 <label for="f-{{ $key }}">{{ $label }}</label>
                 @if ($type === 'image')
-                    <div class="img-field">
+                    <div class="dropzone">
                         <img src="{{ \App\Support\Content::image($key) }}" alt="">
-                        <div style="display:flex;flex-direction:column;gap:8px">
+                        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
                             <input id="f-{{ $key }}" type="file" name="{{ $key }}" accept="image/*">
-                            @if (! empty($saved[$key]))<label class="check" style="font-size:13px"><input type="checkbox" name="reset_{{ $key }}" value="1"> Go back to the original picture</label>@endif
+                            @if (! empty($saved[$key]))<label class="check" style="font-size:13px"><input type="checkbox" name="reset_{{ $key }}" value="1"> Go back to the original picture</label>@else<span class="help">Showing the original picture.</span>@endif
                         </div>
                     </div>
                 @elseif (in_array($type, ['textarea', 'list']))
@@ -31,6 +35,6 @@
             </div>
         @endforeach
     </div>
-    <div class="form-actions"><button class="btn btn-primary btn-md">Save {{ \Illuminate\Support\Str::lower($section) }}</button><a href="{{ route('home') }}" target="_blank">See the website ↗</a></div>
+    <div class="form-actions"><button class="btn btn-primary btn-sm2">Save {{ \Illuminate\Support\Str::lower($section) }}</button></div>
 </form>
 @endsection

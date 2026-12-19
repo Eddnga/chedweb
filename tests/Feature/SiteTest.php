@@ -100,6 +100,44 @@ it('lets the admin edit page text, products, articles and requests', function ()
     $this->get('/admin/subscribers/export')->assertOk()->assertDownload();
 });
 
+it('opens the Add form in a pop-up, and reopens it when something is missing', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->get('/admin/posts/create')->assertRedirect('/admin/posts?new=1');
+    $this->get('/admin/posts?new=1')->assertOk()->assertSee('id="add-modal"', false)->assertSee('data-open-now', false)->assertSee('summernote', false);
+
+    $this->from('/admin/posts')->post('/admin/posts', ['_modal' => 'create', 'tag' => 'SEO'])->assertRedirect('/admin/posts')->assertSessionHasErrors('title');
+    $this->get('/admin/posts')->assertSee('data-open-now', false);
+    $this->get('/admin/products?new=1')->assertOk()->assertSee('Add product');
+    $this->get('/admin/subscribers')->assertOk()->assertSee('id="add-subscriber"', false);
+    $this->get('/admin/users')->assertOk()->assertSee('id="add-person"', false);
+    $this->get('/admin/services')->assertOk()->assertSee('id="add-card"', false);
+});
+
+it('cleans what the rich editor saves', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->post('/admin/posts', [
+        'title' => 'Rich article',
+        'published_at' => now()->format('Y-m-d\TH:i'),
+        'body' => '<h2>Plan</h2><p onclick="steal()">Hello <script>alert(1)</script><a href="javascript:alert(1)">bad</a> <a href="https://chedcodes.com">good</a></p>'
+            . '<p style="text-align: center; background: url(x)">mid</p><iframe src="https://www.youtube.com/embed/abc"></iframe><iframe src="https://evil.example/x"></iframe>',
+    ])->assertRedirect();
+
+    $body = Post::where('slug', 'rich-article')->value('body');
+    expect($body)->toContain('<h2>Plan</h2>')
+        ->toContain('href="https://chedcodes.com"')
+        ->toContain('style="text-align: center"')
+        ->toContain('youtube.com/embed/abc')
+        ->not->toContain('onclick')->not->toContain('<script')->not->toContain('javascript:')->not->toContain('url(x)')->not->toContain('evil.example');
+
+    $this->get('/blog/rich-article')->assertOk()->assertSee('<h2>Plan</h2>', false);
+
+    // An empty editor saves nothing
+    $this->post('/admin/posts', ['title' => 'Empty', 'body' => '<p><br></p>']);
+    expect(Post::where('slug', 'empty')->value('body'))->toBeNull();
+});
+
 it('strips raw HTML from articles', function () {
     $post = Post::first();
     $post->update(['body' => "Hello <script>alert(1)</script> [x](javascript:alert(1))"]);

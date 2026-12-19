@@ -15,7 +15,7 @@
     <div class="two-col" style="padding-bottom:64px">
         <div>
             @if ($product->image)<img class="cover" src="{{ \App\Support\Media::url($product->image) }}" alt="{{ $product->name }}">@endif
-            <div class="prose">{!! \App\Support\Markdown::html($product->body) !!}</div>
+            <div class="prose">{!! \App\Support\Html::render($product->body) !!}</div>
         </div>
         <aside class="sticky">
             <div class="product {{ $product->is_featured ? 'featured' : '' }}">

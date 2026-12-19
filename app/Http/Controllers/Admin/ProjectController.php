@@ -20,6 +20,8 @@ class ProjectController extends CrudController
         return Project::query()->orderBy('sort')->latest('id');
     }
 
+    protected function icon(): string { return 'briefcase'; }
+
     protected function fields(): array
     {
         return [
@@ -29,7 +31,7 @@ class ProjectController extends CrudController
             'image' => ['Main photo or screenshot', 'image', []],
             'result' => ['Result (optional)', 'text', ['nullable', 'string', 'max:160'], 'e.g. "3x more calls in 2 months"'],
             'url' => ['Link to the live work', 'url', ['nullable', 'url', 'max:300']],
-            'body' => ['The story', 'markdown', ['nullable', 'string', 'max:50000'], 'What the client needed, what we built, how it went. Add more photos with ![](link).'],
+            'body' => ['The story', 'richtext', ['nullable', 'string', 'max:50000'], 'What the client needed, what we built, how it went. Add photos with the picture button.'],
             'is_published' => ['Show on the website', 'checkbox', ['boolean']],
             'sort' => ['Order', 'number', ['nullable', 'integer', 'min:0', 'max:9999'], 'Lower numbers come first; the home page shows the first 4.'],
             'seo_title' => ['Google title', 'text', ['nullable', 'string', 'max:160']],

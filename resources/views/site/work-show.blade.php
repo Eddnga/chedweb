@@ -16,7 +16,7 @@
         </div>
     </div>
     @if ($project->image)<img class="cover" src="{{ \App\Support\Media::url($project->image) }}" alt="{{ $project->client }}">@endif
-    <div class="prose" style="padding-bottom:40px">{!! \App\Support\Markdown::html($project->body) !!}</div>
+    <div class="prose" style="padding-bottom:40px">{!! \App\Support\Html::render($project->body) !!}</div>
     @if ($more->isNotEmpty())
         <div class="section-head" style="margin-top:24px"><div><span class="eyebrow">// more work</span></div><a class="more" href="{{ route('work.index') }}">All projects →</a></div>
         <div class="cards cards-4">@foreach ($more as $m)@include('site.partials.work-card', ['project' => $m])@endforeach</div>

@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  * Each screen lists its fields once, in fields(): label, type, validation and a help line.
  * The same list draws the form, checks what was typed, saves it and handles photos.
  *
- * Types: text, textarea, markdown, image, checkbox, number, url, datetime, select (options in 'options')
+ * Types: text, textarea, richtext (Summernote), image, checkbox, number, url, datetime, select (options in 'options')
  */
 abstract class CrudController extends Controller
 {
@@ -74,14 +74,20 @@ abstract class CrudController extends Controller
             }))
             ->paginate(25)->withQueryString();
 
-        return view('admin.crud.index', $this->shared() + ['items' => $items, 'q' => $q, 'columns' => $this->columns()]);
+        return view('admin.crud.index', $this->shared() + [
+            'items' => $items, 'q' => $q, 'columns' => $this->columns(),
+            // The "Add" pop-up: a blank item, opened straight away from ?new=1 or after a mistake in it
+            'blank' => new ($this->model())($this->defaults()),
+            'fields' => $this->fields(),
+            'openAdd' => $request->boolean('new') || (session('errors') && old('_modal') === 'create'),
+            'total' => $this->model()::count(),
+        ]);
     }
 
+    /** Adding happens in a pop-up on the list */
     public function create()
     {
-        $item = new ($this->model())($this->defaults());
-
-        return view('admin.crud.form', $this->shared() + ['item' => $item, 'fields' => $this->fields()]);
+        return redirect()->route("admin.{$this->key()}.index", ['new' => 1]);
     }
 
     public function store(Request $request)
@@ -129,7 +135,15 @@ abstract class CrudController extends Controller
 
     protected function shared(): array
     {
-        return ['key' => $this->key(), 'names' => $this->names(), 'hasSlug' => $this->slugFrom() !== null];
+        return ['key' => $this->key(), 'names' => $this->names(), 'hasSlug' => $this->slugFrom() !== null,
+            'thumb' => collect($this->fields())->filter(fn ($f) => $f[1] === 'image')->keys()->first(),
+            'icon' => $this->icon(), 'wideForm' => collect($this->fields())->contains(fn ($f) => $f[1] === 'richtext')];
+    }
+
+    /** The icon for this content in pop-ups and empty lists */
+    protected function icon(): string
+    {
+        return 'file';
     }
 
     protected function save(Request $request, Model $item): void
@@ -149,6 +163,8 @@ abstract class CrudController extends Controller
         foreach ($this->fields() as $name => $f) {
             if ($f[1] === 'image') {
                 $data[$name] = Media::replace($request->file($name), $item->{$name}, $this->key(), $request->boolean("remove_{$name}"));
+            } elseif ($f[1] === 'richtext') {
+                $data[$name] = \App\Support\Html::forSaving($data[$name] ?? null);
             } elseif ($f[1] === 'checkbox') {
                 $data[$name] = $request->boolean($name);
             } elseif ($f[1] === 'number') {

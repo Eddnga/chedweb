@@ -1,19 +1,22 @@
 @php
+    use App\Support\Icons;
     $newRequests = \App\Models\Enquiry::where('status', 'new')->count();
     $menu = [
-        ['Dashboard', 'admin.dashboard', 'admin.dashboard', null],
-        ['Requests', 'admin.enquiries.index', 'admin.enquiries.*', $newRequests ?: null],
-        ['Subscribers', 'admin.subscribers.index', 'admin.subscribers.*', null],
-        '// website',
-        ['Page text & photos', 'admin.content', 'admin.content*', null],
-        ['Services', 'admin.services', 'admin.services*', null],
-        ['Products', 'admin.products.index', 'admin.products.*', null],
-        ['Work', 'admin.projects.index', 'admin.projects.*', null],
-        ['Blog', 'admin.posts.index', 'admin.posts.*', null],
-        ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', null],
-        '// settings',
-        ['People & password', 'admin.users.index', 'admin.users.*', null],
+        ['Dashboard', 'admin.dashboard', 'admin.dashboard', 'home', null],
+        ['Requests', 'admin.enquiries.index', 'admin.enquiries.*', 'inbox', $newRequests ?: null],
+        ['Subscribers', 'admin.subscribers.index', 'admin.subscribers.*', 'mail', null],
+        'Website',
+        ['Page text & photos', 'admin.content', 'admin.content*', 'type', null],
+        ['Services', 'admin.services', 'admin.services*', 'grid', null],
+        ['Products', 'admin.products.index', 'admin.products.*', 'box', null],
+        ['Work', 'admin.projects.index', 'admin.projects.*', 'briefcase', null],
+        ['Blog', 'admin.posts.index', 'admin.posts.*', 'file', null],
+        ['Testimonials', 'admin.testimonials.index', 'admin.testimonials.*', 'quote', null],
+        'Settings',
+        ['People & password', 'admin.users.index', 'admin.users.*', 'key', null],
     ];
+    $me = auth()->user();
+    $initials = \Illuminate\Support\Str::of($me->name)->explode(' ')->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('');
 @endphp
 <!doctype html>
 <html lang="en">
@@ -21,41 +24,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title', 'Admin') · {{ $c->site_name }}</title>
 <link rel="icon" href="{{ $c->image('logo_light') }}">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);d.setAttribute('data-theme-now',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ @filemtime(public_path('css/site.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ @filemtime(public_path('css/admin.css')) }}">
+@stack('head')
 </head>
 <body class="admin">
-<div class="mobile-bar">
-    <button type="button" class="theme-btn" data-menu aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <img class="logo-dark" src="{{ $c->image('logo_dark') }}" alt=""><img class="logo-light" src="{{ $c->image('logo_light') }}" alt="">
-</div>
 <div class="admin-shell">
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="Admin menu">
         <a href="{{ route('admin.dashboard') }}" class="brand"><img class="logo-dark" src="{{ $c->image('logo_dark') }}" alt="{{ $c->site_name }}"><img class="logo-light" src="{{ $c->image('logo_light') }}" alt="{{ $c->site_name }}"></a>
         @foreach ($menu as $item)
             @if (is_string($item))
                 <div class="group">{{ $item }}</div>
             @else
-                @php([$label, $route, $match, $count] = $item)
-                <a href="{{ route($route) }}" class="nav {{ request()->routeIs($match) ? 'on' : '' }}">{{ $label }}@if ($count)<span class="count">{{ $count }}</span>@endif</a>
+                @php([$label, $route, $match, $icon, $count] = $item)
+                <a href="{{ route($route) }}" class="nav {{ request()->routeIs($match) ? 'on' : '' }}" @if (request()->routeIs($match)) aria-current="page" @endif>{!! Icons::admin($icon) !!}<span>{{ $label }}</span>@if ($count)<span class="count">{{ $count }}</span>@endif</a>
             @endif
         @endforeach
         <div class="foot">
-            <a href="{{ route('home') }}" target="_blank" class="nav">View the website ↗</a>
-            <button type="button" class="nav" data-theme-toggle style="all:unset;cursor:pointer;padding:10px 12px;border-radius:10px;font-size:14px;color:var(--text)">Switch light / dark</button>
-            <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="nav" style="all:unset;cursor:pointer;padding:10px 12px;font-size:14px;color:var(--muted)">Sign out ({{ auth()->user()->name }})</button></form>
+            <a href="{{ route('home') }}" target="_blank" class="nav">{!! Icons::admin('external') !!}<span>View the website</span></a>
+            <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="nav">{!! Icons::admin('logout') !!}<span>Sign out</span></button></form>
+            <div class="me"><span class="avatar">{{ $initials }}</span><span><b>{{ $me->name }}</b><small>{{ $me->email }}</small></span></div>
         </div>
     </aside>
-    <main class="main">
-        @if (session('ok'))<div class="flash" role="status">{{ session('ok') }}</div>@endif
-        @if ($errors->any())<div class="flash err" role="alert">Please check: {{ $errors->first() }}</div>@endif
-        @yield('content')
-    </main>
+    <div class="main">
+        <header class="topbar">
+            <button type="button" class="icon-btn menu-toggle" data-menu aria-label="Menu">{!! Icons::admin('menu') !!}</button>
+            <span class="crumb">@yield('crumb', $c->site_name . ' admin')</span>
+            <div class="actions">
+                <a href="{{ route('admin.posts.index', ['new' => 1]) }}" class="btn btn-primary btn-xs">{!! Icons::admin('plus', 16) !!} New article</a>
+                <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch light and dark"><span class="sun">{!! Icons::admin('sun') !!}</span><span class="moon">{!! Icons::admin('moon') !!}</span></button>
+            </div>
+        </header>
+        <main class="content">
+            @yield('content')
+        </main>
+    </div>
 </div>
+
+@if (session('ok'))
+    <div class="toast" role="status">{!! Icons::admin('trend', 18) !!}<span>{{ session('ok') }}</span><button type="button" data-dismiss aria-label="Close">{!! Icons::admin('x', 16) !!}</button></div>
+@elseif ($errors->any())
+    <div class="toast err" role="alert"><span>Please check: {{ $errors->first() }}</span><button type="button" data-dismiss aria-label="Close">{!! Icons::admin('x', 16) !!}</button></div>
+@endif
+
+@stack('modals')
+
 <script>
 (function () {
   var d = document.documentElement, mq = matchMedia('(prefers-color-scheme: light)');
@@ -70,8 +88,25 @@
   });
   document.querySelectorAll('[data-menu]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); document.body.classList.toggle('menu-open'); }); });
   document.addEventListener('click', function (e) { if (document.body.classList.contains('menu-open') && !e.target.closest('.sidebar')) document.body.classList.remove('menu-open'); });
-  document.querySelectorAll('tr[data-href]').forEach(function (tr) { tr.addEventListener('click', function (e) { if (!e.target.closest('a,button,form')) location.href = tr.dataset.href; }); });
+  document.querySelectorAll('tr[data-href]').forEach(function (tr) { tr.addEventListener('click', function (e) { if (!e.target.closest('a,button,form,input')) location.href = tr.dataset.href; }); });
   document.querySelectorAll('form[data-confirm]').forEach(function (f) { f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); }); });
+
+  // Pop-up windows: any button with data-open="id" opens <dialog id="id">
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-open]');
+    if (o) { var m = document.getElementById(o.dataset.open); if (m) { e.preventDefault(); m.showModal(); var f = m.querySelector('input:not([type=hidden]),select,textarea'); f && f.focus(); } }
+    var c = e.target.closest('[data-close]');
+    if (c) { e.preventDefault(); c.closest('dialog').close(); }
+    var x = e.target.closest('[data-dismiss]');
+    if (x) x.parentElement.remove();
+  });
+  document.querySelectorAll('dialog.modal').forEach(function (m) {
+    // Clicking outside closes it, unless something was typed (so nothing is lost by accident)
+    m.addEventListener('input', function () { m.dataset.dirty = '1'; });
+    m.addEventListener('click', function (e) { if (e.target === m && !m.dataset.dirty) m.close(); });
+    if (m.hasAttribute('data-open-now')) m.showModal();
+  });
+  setTimeout(function () { var t = document.querySelector('.toast:not(.err)'); t && t.remove(); }, 5000);
 })();
 </script>
 @stack('scripts')

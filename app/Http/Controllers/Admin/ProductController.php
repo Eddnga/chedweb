@@ -21,6 +21,8 @@ class ProductController extends CrudController
         return Product::query()->orderBy('sort')->orderBy('id')->withCount(['enquiries' => fn ($q) => $q->where('status', 'new')]);
     }
 
+    protected function icon(): string { return 'box'; }
+
     protected function fields(): array
     {
         return [
@@ -36,7 +38,7 @@ class ProductController extends CrudController
             'button_url' => ['Main button link', 'url', ['nullable', 'string', 'max:300'], 'Leave empty to open this product\'s request form.'],
             'second_button_text' => ['Second button (optional)', 'text', ['nullable', 'string', 'max:60']],
             'second_button_url' => ['Second button link', 'url', ['nullable', 'string', 'max:300'], 'Leave empty to open the request form.'],
-            'body' => ['Product page', 'markdown', ['nullable', 'string', 'max:50000'], 'Everything on the product\'s own page.'],
+            'body' => ['Product page', 'richtext', ['nullable', 'string', 'max:50000'], 'Everything on the product\'s own page.'],
             'is_featured' => ['Highlight it (blue card)', 'checkbox', ['boolean']],
             'is_active' => ['Show on the website', 'checkbox', ['boolean']],
             'sort' => ['Order', 'number', ['nullable', 'integer', 'min:0', 'max:9999'], 'Lower numbers come first.'],

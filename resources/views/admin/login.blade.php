@@ -7,14 +7,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}"><link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
-<body class="admin grid-bg">
+<body class="admin">
 <div class="login-page">
-    <div class="login-box">
-        <a href="{{ route('home') }}" style="display:block;margin-bottom:22px"><img class="logo-dark" src="{{ $c->image('logo_dark') }}" alt="{{ $c->site_name }}" style="height:46px"><img class="logo-light" src="{{ $c->image('logo_light') }}" alt="{{ $c->site_name }}" style="height:46px"></a>
-        <form method="post" action="{{ route('admin.login') }}" class="panel fields">
+    <div class="login-art grid-bg">
+        <img src="{{ $c->image('logo_dark') }}" alt="{{ $c->site_name }}" style="height:44px;width:auto;align-self:flex-start">
+        <div>
+            <span class="mono" style="color:#6fb8f7;font-size:13px">// admin</span>
+            <h2>Run your website from one screen.</h2>
+            <p style="max-width:420px;margin-top:12px">Requests, subscribers, products, work and articles, all in one place.</p>
+        </div>
+        <span class="mono" style="font-size:12px;color:#93a1b0">© {{ date('Y') }} {{ $c->site_name }}</span>
+    </div>
+    <div class="login-form">
+        <form method="post" action="{{ route('admin.login') }}" class="login-box fields">
             @csrf
-            <h1 style="font-size:24px">Sign in to the admin</h1>
-            @if ($errors->any())<div class="flash err" style="margin:0">{{ $errors->first() }}</div>@endif
+            <div><h1 style="font-size:28px">Welcome back</h1><p class="muted" style="margin:6px 0 0">Sign in to manage chedcodes.com.</p></div>
+            @if ($errors->any())<div class="toast err" style="position:static;animation:none;box-shadow:none;max-width:none">{{ $errors->first() }}</div>@endif
             <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"></div>
             <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
             <label class="check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>

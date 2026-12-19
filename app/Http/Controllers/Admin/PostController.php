@@ -23,6 +23,8 @@ class PostController extends CrudController
         return Post::query()->orderByRaw('published_at is null desc')->latest('published_at')->latest('id');
     }
 
+    protected function icon(): string { return 'file'; }
+
     protected function fields(): array
     {
         return [
@@ -31,7 +33,7 @@ class PostController extends CrudController
             'excerpt' => ['Short intro', 'textarea', ['nullable', 'string', 'max:500'], 'Shown under the title and on Google.'],
             'image' => ['Cover photo', 'image', []],
             'icon' => ['Icon when there is no photo', 'select', ['nullable', 'in:' . implode(',', array_keys(Icons::PATHS))], 'options' => array_combine(array_keys(Icons::PATHS), array_keys(Icons::PATHS))],
-            'body' => ['Article', 'markdown', ['nullable', 'string', 'max:100000']],
+            'body' => ['Article', 'richtext', ['nullable', 'string', 'max:100000']],
             'published_at' => ['Publish on', 'datetime', ['nullable', 'date'], 'Empty = draft (not on the site). A future date publishes it then.'],
             'seo_title' => ['Google title', 'text', ['nullable', 'string', 'max:160']],
             'seo_description' => ['Google description', 'textarea', ['nullable', 'string', 'max:300']],

@@ -26,7 +26,7 @@
         </div>
     </div>
     @if ($post->image)<img class="cover" src="{{ \App\Support\Media::url($post->image) }}" alt="">@endif
-    <div class="prose">{!! \App\Support\Markdown::html($post->body) !!}</div>
+    <div class="prose">{!! \App\Support\Html::render($post->body) !!}</div>
     <div class="meta-line" style="margin:32px 0 0">
         <span>share:</span>
         <a href="https://wa.me/?text={{ rawurlencode($post->title . ' ' . $post->url()) }}" target="_blank" rel="noopener">whatsapp</a>

@@ -6,7 +6,7 @@ The CHEDCODES website (same design as before, light and dark) plus an admin at `
 - **Services**: the three cards and the services in each
 - **Products**: CHED Ops, NFC cards and any new product, each with its own page and order form
 - **Work**: portfolio projects with photos and the story
-- **Blog**: articles with photos, tags, drafts and scheduled publishing
+- **Blog**: articles in a rich editor (Summernote, with code view and photo upload), tags, drafts and scheduled publishing
 - **Testimonials**
 - **Requests**: everyone who sends a form (Book a free call, product orders), with status, notes, WhatsApp reply and CSV download
 - **Subscribers**: newsletter sign-ups, with CSV download and unsubscribe links
@@ -60,7 +60,7 @@ The first is `APP_KEY` (set once, never change it). The second is `SETUP_TOKEN`.
 4. Carry on from step 4 above (`.env` goes in `chedcodes-site`, not in `public_html`).
 
 `index.php` finds the `chedcodes-site` folder by itself, and photos you upload go into `public_html/uploads`.
-On updates, copy `chedcodes-site/public/css` into `public_html/css` again.
+On updates, copy `chedcodes-site/public/css` and `chedcodes-site/public/vendor` into `public_html` again.
 
 ## 3. Emails for new requests
 
@@ -78,10 +78,10 @@ Every request is saved in the admin whether or not email works. To also get an e
 Build the zip of just the changed folders on your PC:
 
 ```
-git archive -o ..\chedcodes-site-update.zip HEAD app config resources routes public/css database/migrations
+git archive -o ..\chedcodes-site-update.zip HEAD app config resources routes public/css public/vendor database/migrations
 ```
 
-On the server delete `app`, `config`, `resources`, `routes` and `public/css`, extract the zip, then open the setup page
+On the server delete `app`, `config`, `resources`, `routes`, `public/css` and `public/vendor`, extract the zip, then open the setup page
 (set `SETUP_TOKEN` again) and press **Set up / update the database**.
 
 Never delete `database/`, `public/uploads/`, `storage/` or `.env` on the server: they hold the content, the photos and the settings.
