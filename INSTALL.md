@@ -51,8 +51,16 @@ The first is `APP_KEY` (set once, never change it). The second is `SETUP_TOKEN`.
 6. Sign in at **`https://chedcodes.com/admin`**.
 7. Empty `SETUP_TOKEN=` in `.env`, then delete `bootstrap/cache/config.php` if it exists.
 
-If the panel will not let you change the document root of chedcodes.com, stop there: the files need a small
-change for that layout (uploads and paths), so ask for the "public_html" version.
+### If chedcodes.com has to stay on public_html
+
+1. Move everything that is in `public_html` now (the old site) into a backup folder, or download it and delete it.
+   The old `index.html` must go, or it is shown instead of the new site.
+2. Extract the zip into your **home folder** as `chedcodes-site` (next to `public_html`, not inside it).
+3. Copy everything inside `chedcodes-site/public` into `public_html`, including the hidden `.htaccess` file.
+4. Carry on from step 4 above (`.env` goes in `chedcodes-site`, not in `public_html`).
+
+`index.php` finds the `chedcodes-site` folder by itself, and photos you upload go into `public_html/uploads`.
+On updates, copy `chedcodes-site/public/css` into `public_html/css` again.
 
 ## 3. Emails for new requests
 
