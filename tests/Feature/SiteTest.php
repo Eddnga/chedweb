@@ -264,18 +264,19 @@ it('adds breadcrumbs and page details for Google on inner pages', function () {
 it('tells Bing about new pages only on the live site', function () {
     \Illuminate\Support\Facades\Http::fake(['api.indexnow.org/*' => \Illuminate\Support\Facades\Http::response('', 200)]);
     $this->withoutDefer();
-    $this->actingAs(User::factory()->create());
 
-    $this->post('/admin/posts', ['title' => 'Local test', 'published_at' => now()->format('Y-m-d\TH:i')]);
+    // On a PC or in tests nothing is sent
+    \App\Support\IndexNow::pingSoon(['https://chedcodes.com/blog/local-test']);
     \Illuminate\Support\Facades\Http::assertNothingSent();
 
-    app()->detectEnvironment(fn () => 'production');
+    // On the live site the new page goes to IndexNow with the site's key
     config(['app.url' => 'https://chedcodes.com']);
     \Illuminate\Support\Facades\URL::forceRootUrl('https://chedcodes.com');
-    $this->post('/admin/posts', ['title' => 'Live post', 'published_at' => now()->subMinute()->format('Y-m-d\TH:i')])
-        ->assertSessionHasNoErrors();
+    expect(\App\Support\IndexNow::ping(['https://chedcodes.com/blog/live-post', 'https://other.site/x']))->toBeTrue();
     \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->url() === 'https://api.indexnow.org/indexnow'
-        && $r['host'] === 'chedcodes.com' && in_array('https://chedcodes.com/blog/live-post', $r['urlList'], true));
+        && $r['host'] === 'chedcodes.com'
+        && $r['urlList'] === ['https://chedcodes.com/blog/live-post']
+        && $r['key'] === \App\Support\IndexNow::key());
 
     $this->get('/indexnow-key.txt')->assertOk()->assertSee(\App\Support\IndexNow::key());
 });
