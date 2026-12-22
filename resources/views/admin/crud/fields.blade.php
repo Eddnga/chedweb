@@ -4,14 +4,16 @@
         @php
             [$label, $type] = $f;
             $help = $f[3] ?? null;
-            $value = old($name, $item->{$name});
+            // Read only stored values: a field named like a model method (e.g. a project's "url") must not call the method
+            $stored = array_key_exists($name, $item->getAttributes()) ? $item->getAttribute($name) : null;
+            $value = old($name, $stored);
             $wide = in_array($type, ['textarea', 'richtext', 'image'], true) || $loop->first;
             $fid = ($prefix ?? 'f') . '-' . $name;
             $limit = isset($f['limit']) ? 'data-limit=' . (int) $f['limit'] : '';
         @endphp
         <div class="field {{ $wide ? 'wide' : '' }}">
             @if ($type === 'checkbox')
-                <label class="switch"><input type="checkbox" name="{{ $name }}" value="1" @checked(old($name, $item->{$name}))> {{ $label }}</label>
+                <label class="switch"><input type="checkbox" name="{{ $name }}" value="1" @checked(old($name, $stored))> {{ $label }}</label>
             @else
                 <label for="{{ $fid }}">{{ $label }}</label>
                 @switch($type)
@@ -23,11 +25,11 @@
                         @break
                     @case('image')
                         <div class="dropzone">
-                            @if ($item->{$name})<img src="{{ \App\Support\Media::url($item->{$name}) }}" alt="">@else<span class="none">{!! \App\Support\Icons::admin('box', 22) !!}</span>@endif
+                            @if ($stored)<img src="{{ \App\Support\Media::url($stored) }}" alt="">@else<span class="none">{!! \App\Support\Icons::admin('box', 22) !!}</span>@endif
                             <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
                                 <input id="{{ $fid }}" type="file" name="{{ $name }}" accept="image/*">
                                 <span class="help">JPG, PNG or WebP, up to 6 MB.</span>
-                                @if ($item->{$name})<label class="check" style="font-size:13px"><input type="checkbox" name="remove_{{ $name }}" value="1"> Remove the photo</label>@endif
+                                @if ($stored)<label class="check" style="font-size:13px"><input type="checkbox" name="remove_{{ $name }}" value="1"> Remove the photo</label>@endif
                             </div>
                         </div>
                         @break

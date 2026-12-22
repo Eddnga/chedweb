@@ -293,3 +293,10 @@ it('sends safe headers and keeps the admin out of search', function () {
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     $this->get('/admin/login')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 });
+
+it('opens every Add form from the dashboard quick actions', function () {
+    $this->actingAs(User::factory()->create());
+    foreach (['products', 'projects', 'posts', 'testimonials'] as $list) {
+        $this->get("/admin/{$list}?new=1")->assertOk();
+    }
+});
